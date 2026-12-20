@@ -3000,8 +3000,15 @@ pub fn cached_bytes() -> u64 {
 
 /// Let go of everything cached (a mailbox was closed; tests).
 pub fn clear_cache() {
+    #[cfg(test)]
+    let _shared = CACHE_KEPT.read().unwrap_or_else(std::sync::PoisonError::into_inner);
     *lock(cache()) = Cache::default();
 }
+
+/// The cache is one for the whole process, and tests clear it while others run: a test that
+/// counts on what it put there holds this for writing, and every clear waits for it.
+#[cfg(test)]
+pub(crate) static CACHE_KEPT: std::sync::RwLock<()> = std::sync::RwLock::new(());
 
 /// The content `r` of the mailbox file at `path`, from the cache or from the content folder
 /// beside the file, checked against the length and SHA-256 `r` names.

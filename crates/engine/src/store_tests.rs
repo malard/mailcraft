@@ -1452,6 +1452,9 @@ fn content_beyond_the_budget_stays_on_disk_and_comes_when_wanted() {
     save(&path, &mb).unwrap();
     let before = files(&blob_dir(&path));
     clear_cache();
+    // What it fetches from here must still be in the cache when it looks: a clear from another
+    // test waits until this one is done.
+    let _kept = CACHE_KEPT.write().unwrap_or_else(std::sync::PoisonError::into_inner);
 
     let (mut s, opened) = session_on(&path, &mb, 6);
     let order = newest_first(&mb);
@@ -2310,4 +2313,24 @@ fn a_part_whose_file_is_missing_is_never_let_go_of() {
     fs::remove_file(blob_file(&path, m.body.text.as_bytes())).unwrap();
     let kept = evictable(&path, id, m);
     assert!(kept.is_none_or(|lean| lean.body.text == m.body.text), "the only copy stays in memory");
+}
+
+#[test]
+fn a_clear_of_the_cache_from_another_test_waits_for_one_that_counts_on_it() {
+    // The cache of fetched content is one for the whole process, and tests clear it while
+    // others run. One that counts on what it just put there must not have it cleared meanwhile.
+    let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let clearing = {
+        let stop = stop.clone();
+        std::thread::spawn(move || {
+            while !stop.load(std::sync::atomic::Ordering::Relaxed) {
+                clear_cache();
+                std::thread::yield_now();
+            }
+        })
+    };
+    let result = std::panic::catch_unwind(content_beyond_the_budget_stays_on_disk_and_comes_when_wanted);
+    stop.store(true, std::sync::atomic::Ordering::Relaxed);
+    let _ = clearing.join();
+    assert!(result.is_ok(), "a clear from elsewhere took what the test had just fetched");
 }
