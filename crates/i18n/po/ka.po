@@ -31243,6 +31243,11 @@ msgstr "{name} დაეთანხმა ამ შეხვედრას."
 msgid "{name} answered this invitation."
 msgstr "{name} გამოეხმაურა ამ მოწვევას."
 
+#. interface
+#: crates/ui-egui/src/attachment_open.rs
+msgid "{name} can't be read as a message: save it with Save As"
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ShareLoad.kt
 #, fuzzy
@@ -31386,6 +31391,11 @@ msgstr "{name} ამ კომპიუტერზე რჩება: {folder
 #, fuzzy
 msgid "{name} is larger than {mb} MB"
 msgstr "{name} {mb} მბ-ზე დიდია"
+
+#. interface
+#: crates/ui-egui/src/attachment_open.rs
+msgid "{name} is larger than {mb} MB: save it with Save As and bring it in with File › Import"
+msgstr ""
 
 #. what a command says
 #: crates/engine/src/cmd/dav_contacts_up.rs

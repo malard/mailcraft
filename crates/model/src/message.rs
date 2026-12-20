@@ -153,6 +153,12 @@ impl Attachment {
         kind.starts_with("text/calendar") || kind.starts_with("application/ics") || self.name.to_ascii_lowercase().ends_with(".ics")
     }
 
+    /// Whether it is an attached message (`message/rfc822`): MailCraft shows it in a window of its
+    /// own, whatever its name says (#3112).
+    pub fn is_message(&self) -> bool {
+        self.mime.split(';').next().is_some_and(|kind| kind.trim().eq_ignore_ascii_case("message/rfc822"))
+    }
+
     /// How many bytes the file is, in memory or where it is kept.
     pub fn size(&self) -> usize {
         match self.kept {

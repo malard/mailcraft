@@ -86,7 +86,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("mail.openAttachment", "Open Attachment", "Attachments › Actions", open_attachment)
             .pure()
             .params(
-                r#"{"index": number, "id"?: number, "confirmed"?: bool} — opens the file with the computer's own program for it, in the MailCraft window only (never for an agent). Programs, scripts, shortcuts, installers and disk images are refused: save them instead. Office files with macros, web pages, Markdown, and keys, certificates and signatures are asked about first: the window asks, and any other caller passes `"confirmed": true` once the owner said yes. Anywhere else answers why it opened nothing"#,
+                r#"{"index": number, "id"?: number, "confirmed"?: bool} — opens the file with the computer's own program for it, in the MailCraft window only (never for an agent); an attached message (`message/rfc822`) opens in MailCraft's own read-only window instead, held in memory, never with another program. Programs, scripts, shortcuts, installers and disk images are refused: save them instead. Office files with macros, web pages, Markdown, and keys, certificates and signatures are asked about first: the window asks, and any other caller passes `"confirmed": true` once the owner said yes. Anywhere else answers why it opened nothing"#,
             )
             .selection(needs_message),
         CommandSpec::new("mail.saveAttachment", "Save Attachment", "Attachments › Actions", save_attachment)
@@ -1198,7 +1198,15 @@ fn save_attachment(s: &mut Session, v: &Value) -> CmdResult {
 /// opened: refused for a program or a script, or not the place for it.
 fn open_attachment(s: &mut Session, v: &Value) -> CmdResult {
     let (id, index) = attachment_target(s, v)?;
-    let name = s.mailbox.message(id).and_then(|m| m.attachments.get(index)).map(|a| a.name.clone()).ok_or_else(|| fail("no such attachment"))?;
+    let a = s.mailbox.message(id).and_then(|m| m.attachments.get(index)).ok_or_else(|| fail("no such attachment"))?;
+    // An attached message is never another program's: the window shows it itself (#3112),
+    // whatever its name says.
+    if a.is_message() {
+        return Err(crate::CmdError::Disabled(
+            "an attached message opens in MailCraft's own window, never with another program; `mail.saveAttachment` gives the file".into(),
+        ));
+    }
+    let name = a.name.clone();
     Err(match crate::opening::verdict(&name) {
         crate::opening::Verdict::Blocked => fail(crate::opening::blocked_message(&name)),
         _ => crate::CmdError::Disabled("attachments are opened in the MailCraft window; `mail.saveAttachment` gives the file".into()),

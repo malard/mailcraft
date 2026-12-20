@@ -67,6 +67,8 @@ mod agent_undo_tests;
 pub mod alerts;
 pub mod approval;
 #[cfg(test)]
+mod attached_message_tests;
+#[cfg(test)]
 mod attachment_menu_tests;
 mod attachment_open;
 #[cfg(test)]

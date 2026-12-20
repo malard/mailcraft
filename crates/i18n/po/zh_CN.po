@@ -31167,6 +31167,11 @@ msgstr "{name} 接受了本次会议。"
 msgid "{name} answered this invitation."
 msgstr "{name} 回复了此邀请。"
 
+#. interface
+#: crates/ui-egui/src/attachment_open.rs
+msgid "{name} can't be read as a message: save it with Save As"
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ShareLoad.kt
 #, fuzzy
@@ -31310,6 +31315,11 @@ msgstr "{name} 保留在此计算机上：{folder} 已不在服务器上，此�
 #, fuzzy
 msgid "{name} is larger than {mb} MB"
 msgstr "{name} 大于 {mb} MB"
+
+#. interface
+#: crates/ui-egui/src/attachment_open.rs
+msgid "{name} is larger than {mb} MB: save it with Save As and bring it in with File › Import"
+msgstr ""
 
 #. what a command says
 #: crates/engine/src/cmd/dav_contacts_up.rs

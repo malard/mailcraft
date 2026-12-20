@@ -25933,6 +25933,11 @@ msgstr ""
 msgid "{name} answered this invitation."
 msgstr ""
 
+#. interface
+#: crates/ui-egui/src/attachment_open.rs
+msgid "{name} can't be read as a message: save it with Save As"
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ShareLoad.kt
 msgid "{name} could not be read, so it was not attached."
@@ -26051,6 +26056,11 @@ msgstr ""
 #. interface, what a command says
 #: crates/engine/src/cmd/attach_item.rs crates/engine/src/cmd/compose.rs crates/ui-egui/src/files.rs
 msgid "{name} is larger than {mb} MB"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/attachment_open.rs
+msgid "{name} is larger than {mb} MB: save it with Save As and bring it in with File › Import"
 msgstr ""
 
 #. what a command says

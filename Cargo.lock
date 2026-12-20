@@ -3852,6 +3852,7 @@ dependencies = [
  "mailcraft-ber",
  "mailcraft-charset",
  "mailcraft-html",
+ "mailcraft-names",
  "mailcraft-time",
  "mailcraft-tnef",
  "proptest",

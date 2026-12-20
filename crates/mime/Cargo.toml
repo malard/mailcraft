@@ -14,6 +14,7 @@ mailcraft-ber = { workspace = true }
 mailcraft-html = { workspace = true }
 mailcraft-charset = { workspace = true }
 mailcraft-tnef = { workspace = true }
+mailcraft-names = { workspace = true }
 thiserror = { workspace = true }
 
 [dev-dependencies]

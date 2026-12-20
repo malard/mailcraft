@@ -358,6 +358,33 @@ fn attachments_are_opened_only_in_the_window() {
 }
 
 #[test]
+fn an_attached_message_is_named_by_its_subject_and_opens_in_mailcraft() {
+    let mut s = session();
+    // Outlook's forward as an attachment, twice, from a server that gives the parts no name (#3112).
+    let eml = "From: Ada <ada@example.org>\r\nTo: Bob <bob@example.org>\r\nSubject: FW: two\r\nContent-Type: multipart/mixed; boundary=\"b\"\r\n\r\n\
+               --b\r\nContent-Type: text/plain\r\n\r\nBoth attached.\r\n\
+               --b\r\nContent-Type: message/rfc822\r\n\r\nFrom: Kit <kit@example.org>\r\nSubject: =?utf-8?B?UsOpc3Vtw6k=?=\r\n\r\nOne.\r\n\
+               --b\r\nContent-Type: message/rfc822\r\n\r\nFrom: Kit <kit@example.org>\r\nSubject: Re: Plans\r\n\r\nTwo.\r\n--b--\r\n";
+    let r = run(&mut s, "file.import", json!({"name": "in.eml", "data": crate::cmd::base64_encode(eml.as_bytes())}));
+    let id = r["ids"][0].as_u64().unwrap();
+    let names: Vec<String> = s.mailbox.message(id).unwrap().attachments.iter().map(|a| a.name.clone()).collect();
+    assert_eq!(names, ["Résumé.eml", "Re_ Plans.eml"]);
+    // Saved, it is the `.eml` file it came as.
+    let saved = run(&mut s, "mail.saveAttachment", json!({"id": id, "index": 1}));
+    assert_eq!(saved["name"], "Re_ Plans.eml");
+    assert!(String::from_utf8(crate::cmd::base64_decode(saved["data"].as_str().unwrap()).unwrap()).unwrap().contains("Subject: Re: Plans"));
+    // Outside the window nothing opens it, and the answer says where it would open: MailCraft's
+    // own window, never another program.
+    let e = s.run("mail.openAttachment", &json!({"id": id, "index": 0})).unwrap_err().to_string();
+    assert!(e.contains("MailCraft's own window") && e.contains("never with another program") && e.contains("mail.saveAttachment"), "{e}");
+    // Whatever the sender named it: a name of a program doesn't make it one.
+    s.mailbox.message_mut(id).unwrap().attachments[1].name = "setup.exe".into();
+    let e = s.run("mail.openAttachment", &json!({"id": id, "index": 1})).unwrap_err().to_string();
+    assert!(e.contains("MailCraft's own window"), "{e}");
+    assert_eq!(crate::agent::access("mail.openAttachment"), Some(crate::agent::Access::Never));
+}
+
+#[test]
 fn folders_and_views() {
     let mut s = session();
     let r = run(&mut s, "folder.select", json!({"path": "inbox/projects/atlas"}));

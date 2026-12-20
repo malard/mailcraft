@@ -10,6 +10,10 @@
 //! MailCraft's own, under a name made safe, and asks the system to open it
 //! ([`Services::open_file`](crate::Services::open_file)). The browser has no such thing: there the
 //! file is downloaded instead. Agents can't ask for any of it (`agent::access`).
+//!
+//! An attached message (`message/rfc822`) is never handed to the system, whatever its name says:
+//! it opens in MailCraft's own read-only window for a message file
+//! ([`crate::opened_message`], #3112), held in memory, as Outlook opens one in a window of its own.
 
 use mailcraft_engine::opening::{self, Verdict};
 use mailcraft_model::{Attachment, Id};
@@ -21,8 +25,8 @@ use crate::MailApp;
 pub(crate) const OPEN: &str = "mail.openAttachment";
 pub(crate) const OPEN_DRAFT: &str = "ui.openDraftAttachment";
 
-/// The attachment the params name: its message, its index and its name.
-fn target(app: &MailApp, p: &Value) -> Result<(Id, usize, String), String> {
+/// The attachment the params name, with its message and its index.
+fn target<'a>(app: &'a MailApp, p: &Value) -> Result<(Id, usize, &'a Attachment), String> {
     // Read as the engine reads it (#553): named wrongly, it is refused, never taken for the selection.
     let id = mailcraft_engine::p::message_strict(p)
         .map_err(|e| e.to_string())?
@@ -32,15 +36,19 @@ fn target(app: &MailApp, p: &Value) -> Result<(Id, usize, String), String> {
     let index = usize::try_from(index).map_err(|_| tl!("The message has no such attachment").to_string())?;
     let m = app.session.mailbox.message(id).ok_or_else(|| tl!("The message isn't there any more").to_string())?;
     let a = m.attachments.get(index).ok_or_else(|| tl!("The message has no such attachment").to_string())?;
-    Ok((id, index, a.name.clone()))
+    Ok((id, index, a))
 }
 
 /// What the owner is asked before an Office file with macros, a web page, Markdown, or a key,
 /// certificate or signature is opened; `None`
 /// for everything else (it opens, or it is refused, without a question).
 pub(crate) fn question(app: &MailApp, p: &Value) -> Option<(String, String, String)> {
-    let (_, _, name) = target(app, p).ok()?;
-    warning(&name)
+    let (_, _, a) = target(app, p).ok()?;
+    // An attached message opens in MailCraft, which runs nothing of it: nothing to ask.
+    if a.is_message() {
+        return None;
+    }
+    warning(&a.name)
 }
 
 fn warning(name: &str) -> Option<(String, String, String)> {
@@ -114,10 +122,39 @@ pub(crate) fn ui_command(app: &mut MailApp, id: &str, p: &Value) -> Option<Resul
 }
 
 fn open(app: &mut MailApp, p: &Value) -> Result<Value, String> {
-    let (message, index, name) = target(app, p)?;
+    let (message, index, a) = target(app, p)?;
+    if a.is_message() {
+        let (name, size) = (opening::file_name(&a.name), a.size());
+        return open_message(app, message, index, name, size);
+    }
+    let name = a.name.clone();
     let file = checked_file(&name, p, false)?;
     let bytes = app.session.read_attachment(message, index).map_err(|e| e.to_string())?;
     handoff(app, file, &bytes, false)
+}
+
+/// An attached message, in a window of MailCraft's own for a message file (#3112): read from the
+/// mailbox into memory, parsed as a message file the system handed over is, and never written
+/// anywhere. Answers `{"name", "window"}`.
+fn open_message(app: &mut MailApp, message: Id, index: usize, name: String, size: usize) -> Result<Value, String> {
+    let too_large = || {
+        crate::i18n::fmt(
+            tl!("{name} is larger than {mb} MB: save it with Save As and bring it in with File › Import"),
+            &[("name", &name), ("mb", &(crate::opened_message::MAX_BYTES >> 20).to_string())],
+        )
+    };
+    if u64::try_from(size).map_or(true, |n| n > crate::opened_message::MAX_BYTES) {
+        return Err(too_large());
+    }
+    let bytes = app.session.read_attachment(message, index).map_err(|e| e.to_string())?;
+    if u64::try_from(bytes.len()).map_or(true, |n| n > crate::opened_message::MAX_BYTES) {
+        return Err(too_large());
+    }
+    // (Read as a message file whatever the sender named it: its kind says what it is.)
+    let read = mailcraft_engine::io::parse_unfiled("message.eml", &bytes)
+        .map_err(|_| crate::i18n::fmt(tl!("{name} can't be read as a message: save it with Save As"), &[("name", &name)]))?;
+    let window = app.windows.add_file(std::sync::Arc::new(read), bytes)?;
+    Ok(json!({"name": name, "window": window}))
 }
 
 fn open_draft(app: &mut MailApp, p: &Value) -> Result<Value, String> {

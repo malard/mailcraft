@@ -32,6 +32,8 @@ mod words;
 mod write;
 
 #[cfg(test)]
+mod attached_message_tests;
+#[cfg(test)]
 mod fields_tests;
 #[cfg(test)]
 mod hidden_text_tests;

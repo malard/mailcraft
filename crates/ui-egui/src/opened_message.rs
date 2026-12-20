@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: MailCraft contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! A message file read without being filed (#515): `.eml` handed over by the system (a double
-//! click, a later start) opens in a window of its own that is read-only and holds the message in
+//! click, a later start), or an attached message opened from a message (#3112,
+//! `attachment_open`), opens in a window of its own that is read-only and holds the message in
 //! memory only. Nothing is added to the mailbox until the owner says where it goes (Move to
 //! Folder, which is `file.import` of the same bytes into the folder chosen); Save As writes the
 //! file's bytes. Closing the window leaves no trace.

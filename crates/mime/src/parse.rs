@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Internet messages (RFC 5322 + MIME) to [`Message`].
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::{AUTH_AS, DIRECTIONALITY, MAX_AUTH_AS};
@@ -47,6 +48,14 @@ pub const MAX_READ_HEADER: usize = 64 * 1024;
 /// Most message ids read from `References`.
 const MAX_IDS: usize = 1000;
 
+/// Most bytes of an attached message read for its subject, which names it when its part has no
+/// name (#3112).
+pub(crate) const MAX_ATTACHED_HEADER: usize = 64 * 1024;
+
+/// Most characters of a subject that name an attached message, as many as a file made from a
+/// message is named with (the engine's `opening::export_name`).
+const MAX_SUBJECT_NAME: usize = 80;
+
 /// Parse an Internet message (an `.eml` file, or what a server hands over).
 ///
 /// Never fails: parts that can't be read are skipped, and garbage gives a mostly empty message
@@ -67,10 +76,12 @@ const MAX_IDS: usize = 1000;
 ///
 /// Attachments: every part with `Content-Disposition: attachment`, every part with a file name,
 /// and every part that is neither text nor multipart. A `message/rfc822` part is one attachment;
-/// it is not opened. `inline` is set for `Content-Disposition: inline`, and for a part with a
-/// `Content-ID` inside `multipart/related`. An S/MIME opaque signed part (`application/pkcs7-mime`
-/// signed data, #30) is an attachment, and what it holds is read as if it stood in its place:
-/// its text joins the body and its files the attachments. A TNEF stream (`winmail.dat`,
+/// it is not opened, and one with no name of its own is named by its subject (`<subject>.eml`,
+/// numbered past a name already there; `message.eml` with none, #3112). `inline` is set for
+/// `Content-Disposition: inline`, and for a part with a `Content-ID` inside `multipart/related`.
+/// An S/MIME opaque signed part (`application/pkcs7-mime` signed data, #30) is an attachment, and
+/// what it holds is read as if it stood in its place: its text joins the body and its files the
+/// attachments. A TNEF stream (`winmail.dat`,
 /// `application/ms-tnef`, [MS-OXTNEF]) stays an attachment, and the files it holds are added
 /// before it; its text is the body only when the message has none of its own, as the MIME
 /// around it is to be believed before what is inside it (2.1.3.5.2). Its other contents (its
@@ -318,6 +329,9 @@ struct Walk {
     /// TNEF streams opened so far ([`MAX_TNEF`]), and the text of the first that had one.
     tnef: usize,
     tnef_text: Option<String>,
+    /// For each subject (in lower case) attached messages are named by, the number the next of
+    /// that name is tried with ([`Walk::attached_message_name`]).
+    numbered: HashMap<String, usize>,
 }
 
 impl Walk {
@@ -380,9 +394,15 @@ impl Walk {
             Some(t) => t.to_string(),
             None => media::media_type_for(file_name.as_deref().unwrap_or("")).to_string(),
         };
-        let name = file_name.unwrap_or_else(|| media::default_name(&mime));
-        let inline = disposition.value == "inline" || (!content_id.is_empty() && parent == Parent::Related);
         let data = Arc::new(decode(body, &encoding));
+        let name = match file_name {
+            Some(name) => name,
+            // An attached message with no name of its own goes by its subject, as Outlook shows
+            // it (#3112), so that several aren't all `message.eml`.
+            None if mime == "message/rfc822" => self.attached_message_name(&data),
+            None => media::default_name(&mime),
+        };
+        let inline = disposition.value == "inline" || (!content_id.is_empty() && parent == Parent::Related);
         // A TNEF stream (`winmail.dat`): the files Outlook wrapped in it come first, then the
         // stream itself, which keeps what of it isn't read here.
         let tnef_type = matches!(mime.as_str(), "application/ms-tnef" | "application/vnd.ms-tnef") || name.eq_ignore_ascii_case("winmail.dat");
@@ -414,6 +434,33 @@ impl Walk {
             let (inner_headers, inner_body) = header::split(&content, false);
             self.part(&inner_headers, inner_body, depth.saturating_add(1), parent);
         }
+    }
+
+    /// The name of an attached message that came without one (#3112): its subject as a file name
+    /// ([`subject_stem`]) with `.eml`, numbered (`Subject (2).eml`) past an attachment of this
+    /// message already called that; `message.eml` when it has no subject. Only the start of the
+    /// attached message is read ([`MAX_ATTACHED_HEADER`]): it is not opened.
+    fn attached_message_name(&mut self, data: &[u8]) -> String {
+        let Some(stem) = attached_subject(data).as_deref().and_then(subject_stem) else {
+            return media::default_name("message/rfc822");
+        };
+        let first = format!("{stem}.eml");
+        let taken = |attachments: &[Attachment], name: &str| attachments.iter().any(|a| a.name.eq_ignore_ascii_case(name));
+        if !taken(&self.attachments, &first) {
+            return first;
+        }
+        // Where the numbers for this stem go on from, so that many of the same subject cost one
+        // try each; at most [`MAX_PARTS`] tries, past which (only names a sender chose fill them)
+        // the name is shared.
+        let next = self.numbered.entry(stem.to_lowercase()).or_insert(2);
+        for k in *next..next.saturating_add(MAX_PARTS) {
+            let name = format!("{stem} ({k}).eml");
+            if !taken(&self.attachments, &name) {
+                *next = k.saturating_add(1);
+                return name;
+            }
+        }
+        first
     }
 
     /// The files of a TNEF stream, as attachments, and its text for later. False when it can't
@@ -471,6 +518,46 @@ impl Walk {
             }
         }
     }
+}
+
+/// The subject of an attached message (encoded-words decoded), read from at most
+/// [`MAX_ATTACHED_HEADER`] bytes of its start. `None` when it has none, or when the field may be
+/// cut short there: the last field read from a header that runs on past those bytes.
+fn attached_subject(data: &[u8]) -> Option<String> {
+    let head = data.get(..MAX_ATTACHED_HEADER).unwrap_or(data);
+    let (headers, body) = header::split(head, false);
+    let ended = head.len() == data.len() || !body.is_empty() || head.ends_with(b"\n\n") || head.ends_with(b"\n\r\n");
+    let at = headers.0.iter().position(|f| f.name.eq_ignore_ascii_case("subject"))?;
+    if !ended && at.saturating_add(1) == headers.0.len() {
+        return None;
+    }
+    headers.0.get(at).map(|f| decode_words(&f.value))
+}
+
+/// A subject as the stem of a file name, as the engine names a file made from a message
+/// (`opening::export_name_or`): its words one space apart, at most [`MAX_SUBJECT_NAME`]
+/// characters of them, with control characters, characters a folder can't have in a name
+/// (`\/:*?"<>|`) and characters that change how it looks without being seen each made `_`; no
+/// leading dots, dashes, spaces, `_` or `~`, no trailing dots or spaces. `None` when nothing is
+/// left.
+fn subject_stem(subject: &str) -> Option<String> {
+    let mut words = String::new();
+    for word in subject.split_whitespace() {
+        if words.chars().count() >= MAX_SUBJECT_NAME {
+            break;
+        }
+        if !words.is_empty() {
+            words.push(' ');
+        }
+        words.push_str(word);
+    }
+    let cleaned: String = words
+        .chars()
+        .take(MAX_SUBJECT_NAME)
+        .map(|c| if c.is_control() || "\\/:*?\"<>|".contains(c) || mailcraft_names::is_format(c) { '_' } else { c })
+        .collect();
+    let stem = cleaned.trim_start_matches(['.', '-', ' ', '_', '~']).trim_end_matches(['.', ' ']);
+    (!stem.is_empty()).then(|| stem.to_string())
 }
 
 /// `type/subtype`, both there.
