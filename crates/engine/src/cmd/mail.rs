@@ -1185,9 +1185,11 @@ fn attachment_target(s: &Session, v: &Value) -> Result<(Id, usize), crate::CmdEr
 
 fn save_attachment(s: &mut Session, v: &Value) -> CmdResult {
     let (id, index) = attachment_target(s, v)?;
-    let a = s.mailbox.message(id).and_then(|m| m.attachments.get(index)).ok_or_else(|| fail("no such attachment"))?;
+    let m = s.mailbox.message(id).ok_or_else(|| fail("no such attachment"))?;
+    // The name it is shown under (an attached message kept from before #3112: its subject's).
+    let shown = s.attachment_names(m).get(index).cloned().ok_or_else(|| fail("no such attachment"))?;
     // A message can name its attachment anything: the name is made safe as for opening it.
-    let name = crate::opening::save_name(&a.name);
+    let name = crate::opening::save_name(&shown);
     // The file's bytes, from where the mailbox keeps them when they aren't in memory.
     let bytes = s.read_attachment(id, index)?;
     // (Marked as from the Internet where it is written, as everything from mail is.)

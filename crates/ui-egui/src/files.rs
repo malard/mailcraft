@@ -110,7 +110,8 @@ fn export_name(app: &MailApp, id: &str, params: &Value) -> Option<String> {
             let index = params.get("index").and_then(Value::as_u64)? as usize;
             let id = params.get("id").and_then(Value::as_u64).or(s.reading())?;
             // Only the file's own name, cleaned: a message can name its attachment anything.
-            mailcraft_engine::opening::save_name(&s.mailbox.message(id)?.attachments.get(index)?.name)
+            // (An attached message kept from before #3112: under its subject, as it is shown.)
+            mailcraft_engine::opening::save_name(s.attachment_names(s.mailbox.message(id)?).get(index)?)
         }
         // A picture of the message, or the bytes the window holds of one (its name only from its bytes).
         "mail.savePicture" => mailcraft_engine::cmd::mail::save_picture::suggested_name(s, params)?,

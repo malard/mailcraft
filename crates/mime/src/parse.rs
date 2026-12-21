@@ -329,9 +329,8 @@ struct Walk {
     /// TNEF streams opened so far ([`MAX_TNEF`]), and the text of the first that had one.
     tnef: usize,
     tnef_text: Option<String>,
-    /// For each subject (in lower case) attached messages are named by, the number the next of
-    /// that name is tried with ([`Walk::attached_message_name`]).
-    numbered: HashMap<String, usize>,
+    /// Names the attached messages that came without one (#3112).
+    namer: AttachedMessageNamer,
 }
 
 impl Walk {
@@ -399,7 +398,10 @@ impl Walk {
             Some(name) => name,
             // An attached message with no name of its own goes by its subject, as Outlook shows
             // it (#3112), so that several aren't all `message.eml`.
-            None if mime == "message/rfc822" => self.attached_message_name(&data),
+            None if mime == "message/rfc822" => {
+                let earlier = &self.attachments;
+                self.namer.name(&data, |name| earlier.iter().any(|a| a.name.eq_ignore_ascii_case(name)))
+            }
             None => media::default_name(&mime),
         };
         let inline = disposition.value == "inline" || (!content_id.is_empty() && parent == Parent::Related);
@@ -434,33 +436,6 @@ impl Walk {
             let (inner_headers, inner_body) = header::split(&content, false);
             self.part(&inner_headers, inner_body, depth.saturating_add(1), parent);
         }
-    }
-
-    /// The name of an attached message that came without one (#3112): its subject as a file name
-    /// ([`subject_stem`]) with `.eml`, numbered (`Subject (2).eml`) past an attachment of this
-    /// message already called that; `message.eml` when it has no subject. Only the start of the
-    /// attached message is read ([`MAX_ATTACHED_HEADER`]): it is not opened.
-    fn attached_message_name(&mut self, data: &[u8]) -> String {
-        let Some(stem) = attached_subject(data).as_deref().and_then(subject_stem) else {
-            return media::default_name("message/rfc822");
-        };
-        let first = format!("{stem}.eml");
-        let taken = |attachments: &[Attachment], name: &str| attachments.iter().any(|a| a.name.eq_ignore_ascii_case(name));
-        if !taken(&self.attachments, &first) {
-            return first;
-        }
-        // Where the numbers for this stem go on from, so that many of the same subject cost one
-        // try each; at most [`MAX_PARTS`] tries, past which (only names a sender chose fill them)
-        // the name is shared.
-        let next = self.numbered.entry(stem.to_lowercase()).or_insert(2);
-        for k in *next..next.saturating_add(MAX_PARTS) {
-            let name = format!("{stem} ({k}).eml");
-            if !taken(&self.attachments, &name) {
-                *next = k.saturating_add(1);
-                return name;
-            }
-        }
-        first
     }
 
     /// The files of a TNEF stream, as attachments, and its text for later. False when it can't
@@ -517,6 +492,48 @@ impl Walk {
                 body.push_str(&html);
             }
         }
+    }
+}
+
+/// The name an attached message (`message/rfc822`) is given when its part has none and its
+/// subject can't name it (#3112).
+pub const UNNAMED_MESSAGE: &str = "message.eml";
+
+/// Names attached messages that came without a name of their own (#3112), one message's in turn:
+/// each by its subject as a file name ([`subject_stem`]) with `.eml`, numbered (`Subject (2).eml`)
+/// past a name the message's attachments before it have already; [`UNNAMED_MESSAGE`] when it has
+/// no subject. Only the start of each attached message is read ([`MAX_ATTACHED_HEADER`]): it is
+/// not opened. The reader names them as it reads a message; a mailbox names those it kept from
+/// before with the same, so that both come to the same names.
+#[derive(Debug, Default)]
+pub struct AttachedMessageNamer {
+    /// For each subject (in lower case) attached messages are named by, the number the next of
+    /// that name is tried with, so that many of the same subject cost one try each.
+    numbered: HashMap<String, usize>,
+}
+
+impl AttachedMessageNamer {
+    /// The name of the attached message `message` (its bytes), where `taken` says whether an
+    /// attachment before it has a name already (any letter case).
+    pub fn name(&mut self, message: &[u8], taken: impl Fn(&str) -> bool) -> String {
+        let Some(stem) = attached_subject(message).as_deref().and_then(subject_stem) else {
+            return UNNAMED_MESSAGE.to_string();
+        };
+        let first = format!("{stem}.eml");
+        if !taken(&first) {
+            return first;
+        }
+        // At most [`MAX_PARTS`] tries, past which (only names a sender chose fill them) the name
+        // is shared.
+        let next = self.numbered.entry(stem.to_lowercase()).or_insert(2);
+        for k in *next..next.saturating_add(MAX_PARTS) {
+            let name = format!("{stem} ({k}).eml");
+            if !taken(&name) {
+                *next = k.saturating_add(1);
+                return name;
+            }
+        }
+        first
     }
 }
 

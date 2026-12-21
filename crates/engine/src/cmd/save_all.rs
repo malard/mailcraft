@@ -25,7 +25,9 @@ pub(super) fn save_all(s: &mut Session, v: &Value) -> CmdResult {
     p::only(v, &["id", "path"])?;
     let id = p::id_strict(v, "id")?.or(s.reading()).ok_or_else(|| fail("select a message first"))?;
     let m = s.mailbox.message(id).ok_or_else(|| failed!("no message with id {id}", id))?;
-    let listed: Vec<(usize, String)> = m.listed_attachments().map(|(i, a)| (i, crate::opening::save_name(&a.name))).collect();
+    // (An attached message kept from before #3112 is saved under its subject, as it is shown.)
+    let names = s.attachment_names(m);
+    let listed: Vec<(usize, String)> = m.listed_attachments().map(|(i, a)| (i, crate::opening::save_name(names.get(i).unwrap_or(&a.name)))).collect();
     if listed.is_empty() {
         return Err(fail("the message has no attachments to save"));
     }

@@ -708,6 +708,7 @@ pub fn message_summary(s: &Session, m: &Message) -> Value {
 /// didn't fit has none, and `snippetUnread`.
 pub fn message_summary_within(s: &Session, m: &Message, budget: &mut mailcraft_model::shown::ShownBudget<'_>) -> Value {
     let snippet = crate::list::shown_preview_within(s, m, 140, budget);
+    let names = s.attachment_names(m);
     let mut v = json!({
         "id": m.id,
         "folder": m.folder,
@@ -720,7 +721,9 @@ pub fn message_summary_within(s: &Session, m: &Message, budget: &mut mailcraft_m
         "flag": m.flag,
         "importance": m.importance,
         "categories": m.categories,
-        "attachments": m.listed_attachments().map(|(_, a)| a.name.as_str()).collect::<Vec<_>>(),
+        // (An attached message kept from before #3112 under the name of one with none: by its
+        // subject, as the window shows it.)
+        "attachments": m.listed_attachments().map(|(i, a)| names.get(i).unwrap_or(&a.name).as_str()).collect::<Vec<_>>(),
         "snippet": snippet.as_deref().unwrap_or(""),
     });
     if let (None, Some(o)) = (&snippet, v.as_object_mut()) {
@@ -768,12 +771,13 @@ pub fn message_json(s: &Session, m: &Message) -> Value {
         o.insert("pinned".into(), json!(m.pinned));
         // `inline`: the body shows it in place, not listed (`Message::listed_attachments`).
         let listed: std::collections::BTreeSet<usize> = m.listed_attachments().map(|(i, _)| i).collect();
+        let names = s.attachment_names(m);
         o.insert(
             "attachments".into(),
             m.attachments
                 .iter()
                 .enumerate()
-                .map(|(i, a)| json!({"index": i, "name": a.name, "mime": a.mime, "size": a.size(), "inline": !listed.contains(&i)}))
+                .map(|(i, a)| json!({"index": i, "name": names.get(i).unwrap_or(&a.name), "mime": a.mime, "size": a.size(), "inline": !listed.contains(&i)}))
                 .collect(),
         );
         o.insert("conversation".into(), json!(s.mailbox.conversation(m.id)));

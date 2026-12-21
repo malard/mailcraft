@@ -26,6 +26,7 @@ macro_rules! failed {
 
 pub mod agent;
 pub mod arrivals;
+pub mod attached_names;
 pub mod attext;
 pub mod catalog;
 pub mod cmd;
@@ -449,6 +450,8 @@ mod agent_gate_tests;
 mod agent_ids_tests;
 #[cfg(test)]
 mod agent_tests;
+#[cfg(test)]
+mod attached_names_tests;
 #[cfg(test)]
 mod catalog_tests;
 #[cfg(test)]

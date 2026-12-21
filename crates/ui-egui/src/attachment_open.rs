@@ -124,8 +124,11 @@ pub(crate) fn ui_command(app: &mut MailApp, id: &str, p: &Value) -> Option<Resul
 fn open(app: &mut MailApp, p: &Value) -> Result<Value, String> {
     let (message, index, a) = target(app, p)?;
     if a.is_message() {
-        let (name, size) = (opening::file_name(&a.name), a.size());
-        return open_message(app, message, index, name, size);
+        let size = a.size();
+        // (One kept from before #3112 goes by its subject, as it is shown.)
+        let shown =
+            app.session.mailbox.message(message).and_then(|m| app.session.attachment_names(m).get(index).cloned()).unwrap_or_else(|| a.name.clone());
+        return open_message(app, message, index, opening::file_name(&shown), size);
     }
     let name = a.name.clone();
     let file = checked_file(&name, p, false)?;

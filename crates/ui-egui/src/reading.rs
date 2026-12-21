@@ -979,8 +979,9 @@ fn attachments_room(pane: f32) -> f32 {
 /// encrypted part of an opened Encrypted message (`clear`: it was not encrypted).
 fn chip(app: &mut MailApp, ui: &mut Ui, m: &Message, index: usize, a: &mailcraft_model::Attachment, t: &Tokens, clear: bool) {
     // The name it is opened and saved under, not the one the sender wrote: a right-to-left
-    // override can make `fdp.exe` read as `exe.pdf`.
-    let shown = mailcraft_engine::opening::file_name(&a.name);
+    // override can make `fdp.exe` read as `exe.pdf`. (An attached message kept from before #3112
+    // goes by its subject, once that has been read: `Session::attachment_name`.)
+    let shown = mailcraft_engine::opening::file_name(&app.session.attachment_name(m, index).unwrap_or_else(|| a.name.clone()));
     let name_w = ui.ctx().fonts_mut(|f| f.layout_no_wrap(shown.clone(), regular(12.0), t.text).size().x).min(220.0);
     let size = vec2(name_w + 44.0 + crate::ribbon::DROP_W, 38.0);
     // An attached message shows as mail (#3112): it opens in MailCraft, as Outlook shows one.

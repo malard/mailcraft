@@ -1780,6 +1780,10 @@ pub struct Session {
     /// Messages whose showing couldn't bring in what it needs (a picture's or a calendar part's
     /// file missing or damaged): not asked for again every frame, until the mailbox is opened anew.
     display_failed: std::collections::HashSet<Id>,
+    /// The names of attached messages kept from before #3112 worked out this session, by
+    /// message (`attached_names`), and how many times names were worked out.
+    pub(crate) attached_names: crate::attached_names::NamedCache,
+    pub(crate) attached_namings: std::sync::atomic::AtomicUsize,
     /// While a command runs: the messages content was brought into or let go of, each as it was
     /// and as it became ([`Session::put_message`]), so that the state the command started from
     /// (its Undo step, and what a failed command goes back to) has them as they are now. Bringing
@@ -2078,6 +2082,8 @@ impl Session {
             resident: std::collections::VecDeque::new(),
             resident_bytes: 0,
             display_failed: std::collections::HashSet::new(),
+            attached_names: Default::default(),
+            attached_namings: Default::default(),
             swaps: None,
             search_pass: None,
             searched_for: None,
@@ -3985,13 +3991,18 @@ impl Session {
         let Some(m) = self.mailbox.message(id) else { return Ok(body) };
         let ids = shown_ids(m.body.html.as_deref().unwrap_or(""));
         let parts = self.load_where(id, move |a| is_readable_calendar_part(a) || shown_in(&ids, a))?;
+        // An attached message kept from before #3112 under the name of one with none: named by
+        // its subject, read once here and not every frame (`attached_names`).
+        if let Some(m) = self.mailbox.messages.get(&id).cloned() {
+            self.attachment_names(&m);
+        }
         Ok(body || parts)
     }
 
     /// Whether showing message `id` would bring anything into memory ([`Session::load_for_display`]).
     pub fn needs_load_for_display(&self, id: Id) -> bool {
         let Some(m) = self.mailbox.message(id).filter(|_| !self.display_failed.contains(&id)) else { return false };
-        if m.body_is_kept() {
+        if m.body_is_kept() || self.names_wanted(m) {
             return true;
         }
         // (Asked every frame of the message shown: its HTML is read only for a part not in memory
@@ -4636,6 +4647,7 @@ impl Session {
         self.drawn_checked.clear();
         self.resident_bytes = 0;
         self.display_failed.clear();
+        self.attached_names.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clear();
         self.lifted.clear();
         self.search_pass = None;
         self.searched_for = None;

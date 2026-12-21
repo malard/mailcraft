@@ -105,7 +105,7 @@ pub(crate) fn extension_for(media_type: &str) -> Option<&'static str> {
 pub(crate) fn default_name(media_type: &str) -> String {
     match media_type {
         "text/calendar" | "application/ics" => "invite.ics".to_string(),
-        "message/rfc822" => "message.eml".to_string(),
+        "message/rfc822" => crate::parse::UNNAMED_MESSAGE.to_string(),
         other => {
             let stem = if other.starts_with("image/") { "image" } else { "attachment" };
             match extension_for(other) {

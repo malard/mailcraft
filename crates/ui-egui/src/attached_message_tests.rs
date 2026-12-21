@@ -154,3 +154,59 @@ fn a_hostile_or_oversized_attached_message_is_refused_or_shown_never_a_panic() {
     assert_eq!(file_windows(&h).len(), 2);
     assert!(opened.lock().unwrap().is_empty());
 }
+
+/// A mailbox file from before #3112, whose message carries two attached messages of one subject
+/// and one with none, each kept as `message.eml` and on disk; opened again, in a session.
+fn kept_from_before(name: &str) -> (mailcraft_engine::Session, u64, std::path::PathBuf) {
+    let dir = std::env::temp_dir().join(format!("mailcraft-attached-before-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("mailbox.mailcraft");
+    let part = |subject: &str| {
+        let padding = "More of the inner text, so that it is kept as a file of its own.\r\n".repeat(40);
+        format!("--b\r\nContent-Type: message/rfc822\r\n\r\nFrom: Kit <kit@example.org>\r\n{subject}\r\nInner.\r\n{padding}")
+    };
+    let eml = format!(
+        "From: Caroline <caroline@example.org>\r\nTo: Avery <avery@example.org>\r\nSubject: FW: both\r\nContent-Type: multipart/mixed; boundary=\"b\"\r\n\r\n\
+         --b\r\nContent-Type: text/plain\r\n\r\nBoth attached.\r\n{}{}{}--b--\r\n",
+        part("Subject: Quarterly figures\r\n"),
+        part("Subject: Quarterly figures\r\n"),
+        part(""),
+    );
+    let mut s = mailcraft_engine::Session::empty();
+    let id = s.run("file.import", &json!({"name": "in.eml", "data": mailcraft_engine::cmd::base64_encode(eml.as_bytes())})).unwrap()["ids"][0]
+        .as_u64()
+        .unwrap();
+    for a in &mut s.mailbox.message_mut(id).unwrap().attachments {
+        a.name = "message.eml".into();
+    }
+    s.run("file.save", &json!({"path": path})).unwrap();
+    let mut opened = mailcraft_engine::Session::empty();
+    opened.run("file.open", &json!({"path": path})).unwrap();
+    assert!(opened.mailbox.message(id).unwrap().attachments.iter().all(|a| a.data.is_empty()), "on disk");
+    (opened, id, dir)
+}
+
+#[test]
+fn one_kept_from_before_is_shown_by_its_subject_read_once() {
+    let (session, id, dir) = kept_from_before("pane");
+    let mut h = testing::window("view.mail");
+    let app = h.state_mut();
+    let _ = app.execute("ui.dismissReminder", json!({"all": true}));
+    app.session = session;
+    app.run("mail.select", json!({"id": id})).unwrap();
+    h.run_steps(60);
+    for name in ["Quarterly figures.eml", "Quarterly figures (2).eml", "message.eml"] {
+        assert!(h.query_by_label(name).is_some(), "{name}");
+    }
+    // Read once, not every frame.
+    assert_eq!(h.state().session.attached_namings(), 1);
+    // The stored message is left as it was.
+    let m = h.state().session.mailbox.message(id).unwrap();
+    assert!(m.attachments.iter().all(|a| a.name == "message.eml" && a.data.is_empty()));
+    // Opened, it is its window's title, as any.
+    h.state_mut().run("mail.openAttachment", json!({"id": id, "index": 1})).unwrap();
+    h.run_steps(3);
+    assert_eq!(file_windows(&h).first().map(|w| w["title"].clone()), Some(json!("Quarterly figures")));
+    let _ = std::fs::remove_dir_all(dir);
+}
