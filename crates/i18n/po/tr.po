@@ -5951,7 +5951,7 @@ msgid "Double-click to download {name}"
 msgstr "{name} ekini indirmek için çift tıklayın"
 
 #. interface
-#: crates/ui-egui/src/compose.rs
+#: crates/ui-egui/src/compose.rs crates/ui-egui/src/reading.rs
 #, fuzzy
 msgid "Double-click to open {name}"
 msgstr "{name} ekini açmak için çift tıklayın"
@@ -6113,7 +6113,7 @@ msgid "Downloaded pictures and opened attachments can't be told apart by account
 msgstr "İndirilen resimler ve açılan ekler hesaba göre ayırt edilemez: Dosya › Bilgi › MailCraft'ın verilerini bu bilgisayardan kaldır seçeneği bunları temizler."
 
 #. interface
-#: crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/files.rs
+#: crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/files.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "Downloaded {name}"
 msgstr "{name} indirildi"
@@ -6125,7 +6125,7 @@ msgid "Downloaded {name}: open it to print"
 msgstr "{name} indirildi: yazdırmak için açın"
 
 #. interface
-#: crates/ui-egui/src/files.rs
+#: crates/ui-egui/src/files.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "Downloaded {n} attachment"
 msgid_plural "Downloaded {n} attachments"
@@ -11870,12 +11870,6 @@ msgid "Move the Appointments Only"
 msgstr "Yalnızca Randevuları Taşı"
 
 #. interface
-#: crates/ui-egui/src/reading.rs
-#, fuzzy
-msgid "Move the message to a folder to open or save its attachments"
-msgstr "Eklerini açmak veya kaydetmek için iletiyi bir klasöre taşıyın"
-
-#. interface
 #: crates/ui-egui/src/move_items.rs
 #, fuzzy
 msgid "Move the selected items to the folder:"
@@ -13084,7 +13078,7 @@ msgid "No unread messages"
 msgstr "Okunmamış ileti yok"
 
 #. interface
-#: crates/ui-egui/src/windows.rs
+#: crates/ui-egui/src/window_files.rs crates/ui-egui/src/windows.rs
 #, fuzzy
 msgid "No window shows a message file"
 msgstr "İleti dosyası gösteren pencere yok"
@@ -14166,7 +14160,7 @@ msgid "Only you choose how this account signs, in the window"
 msgstr "Bu hesabın nasıl imzalayacağını yalnızca siz, pencerede seçersiniz"
 
 #. android, interface, ribbon
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/reading.rs crates/ui-egui/src/reading/encrypted.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/tasks_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/reading.rs crates/ui-egui/src/reading/encrypted.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/tasks_view.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "Open"
 msgstr "Aç"
@@ -14188,7 +14182,7 @@ msgid "Open & Export"
 msgstr "Aç ve Dışa Aktar"
 
 #. command label
-#: crates/engine/src/cmd/mail.rs
+#: crates/engine/src/cmd/mail.rs crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Open Attachment"
 msgstr "Eki Aç"
@@ -16932,13 +16926,13 @@ msgstr ""
 "Kaydet"
 
 #. command label
-#: crates/engine/src/cmd/mail.rs
+#: crates/engine/src/cmd/mail.rs crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Save All Attachments"
 msgstr "Tüm Ekleri Kaydet"
 
 #. interface
-#: crates/ui-egui/src/reading.rs
+#: crates/ui-egui/src/reading.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "Save All Attachments…"
 msgstr "Tüm Ekleri Kaydet…"
@@ -16950,13 +16944,13 @@ msgid "Save As"
 msgstr "Farklı Kaydet"
 
 #. interface
-#: crates/ui-egui/src/opened_message.rs crates/ui-egui/src/reading.rs
+#: crates/ui-egui/src/opened_message.rs crates/ui-egui/src/reading.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "Save As…"
 msgstr "Farklı Kaydet…"
 
 #. command label
-#: crates/engine/src/cmd/mail.rs
+#: crates/engine/src/cmd/mail.rs crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Save Attachment"
 msgstr "Eki Kaydet"
@@ -21440,7 +21434,12 @@ msgid "The message for your administrator could not be made."
 msgstr "Yöneticiniz için ileti oluşturulamadı."
 
 #. interface
-#: crates/ui-egui/src/attachment_open.rs
+#: crates/ui-egui/src/window_files.rs
+msgid "The message has no attachments to save"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "The message has no such attachment"
 msgstr "İletide böyle bir ek yok"
@@ -31245,7 +31244,7 @@ msgid "{name} answered this invitation."
 msgstr "{name} bu daveti yanıtladı."
 
 #. interface
-#: crates/ui-egui/src/attachment_open.rs
+#: crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/window_files.rs
 msgid "{name} can't be read as a message: save it with Save As"
 msgstr ""
 
@@ -31279,8 +31278,8 @@ msgstr "{name} okunamadı"
 msgid "{name} couldn't be read ({why})"
 msgstr "{name} okunamadı ({why})"
 
-#. what a command says
-#: crates/engine/src/cmd/save_all.rs
+#. interface, what a command says
+#: crates/engine/src/cmd/save_all.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "{name} couldn't be saved: the folder has too many files of that name"
 msgstr "{name} kaydedilemedi: klasörde bu adda çok fazla dosya var"
@@ -31404,6 +31403,11 @@ msgstr ""
 msgid "{name} is made again on its server from what is shown here: a photo, or anything else its card had, isn't in it."
 msgstr "{name}, burada gösterilenlerden sunucusunda yeniden oluşturuluyor: fotoğrafı veya kartındaki başka herhangi bir şey içinde yok."
 
+#. interface
+#: crates/ui-egui/src/window_files.rs
+msgid "{name} is nested too deep to open here: save it with Save As"
+msgstr ""
+
 #. what a command says
 #: crates/engine/src/cmd/contacts_move.rs
 #, fuzzy
@@ -31415,6 +31419,11 @@ msgstr "{name} hâlâ sunucusuna gönderiliyor: birazdan yeniden deneyin."
 #, fuzzy
 msgid "{name} is the name of someone you know, but this message came from {real}, which isn't one of their addresses."
 msgstr "{name} tanıdığınız birinin adı, ancak bu ileti onun adreslerinden biri olmayan {real} adresinden geldi."
+
+#. interface
+#: crates/ui-egui/src/window_files.rs
+msgid "{name} is too large to open while these windows are open: close one, or save it with Save As"
+msgstr ""
 
 #. what a command says
 #: crates/engine/src/cmd/file.rs
@@ -33142,6 +33151,10 @@ msgstr "−İkili"
 #, fuzzy
 msgid "−Lines"
 msgstr "−Satır"
+
+#, fuzzy
+#~ msgid "Move the message to a folder to open or save its attachments"
+#~ msgstr "Eklerini açmak veya kaydetmek için iletiyi bir klasöre taşıyın"
 
 #, fuzzy
 #~ msgid "Add address"

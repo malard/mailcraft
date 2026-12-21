@@ -4941,7 +4941,7 @@ msgid "Double-click to download {name}"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/compose.rs
+#: crates/ui-egui/src/compose.rs crates/ui-egui/src/reading.rs
 msgid "Double-click to open {name}"
 msgstr ""
 
@@ -5076,7 +5076,7 @@ msgid "Downloaded pictures and opened attachments can't be told apart by account
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/files.rs
+#: crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/files.rs crates/ui-egui/src/window_files.rs
 msgid "Downloaded {name}"
 msgstr ""
 
@@ -5086,7 +5086,7 @@ msgid "Downloaded {name}: open it to print"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/files.rs
+#: crates/ui-egui/src/files.rs crates/ui-egui/src/window_files.rs
 msgid "Downloaded {n} attachment"
 msgid_plural "Downloaded {n} attachments"
 msgstr[0] ""
@@ -9844,11 +9844,6 @@ msgid "Move the Appointments Only"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/reading.rs
-msgid "Move the message to a folder to open or save its attachments"
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/move_items.rs
 msgid "Move the selected items to the folder:"
 msgstr ""
@@ -10844,7 +10839,7 @@ msgid "No unread messages"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/windows.rs
+#: crates/ui-egui/src/window_files.rs crates/ui-egui/src/windows.rs
 msgid "No window shows a message file"
 msgstr ""
 
@@ -11746,7 +11741,7 @@ msgid "Only you choose how this account signs, in the window"
 msgstr ""
 
 #. android, interface, ribbon
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/reading.rs crates/ui-egui/src/reading/encrypted.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/tasks_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/reading.rs crates/ui-egui/src/reading/encrypted.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/tasks_view.rs crates/ui-egui/src/window_files.rs
 msgid "Open"
 msgstr ""
 
@@ -11763,7 +11758,7 @@ msgid "Open & Export"
 msgstr ""
 
 #. command label
-#: crates/engine/src/cmd/mail.rs
+#: crates/engine/src/cmd/mail.rs crates/ui-egui/src/lib.rs
 msgid "Open Attachment"
 msgstr ""
 
@@ -14026,12 +14021,12 @@ msgid ""
 msgstr ""
 
 #. command label
-#: crates/engine/src/cmd/mail.rs
+#: crates/engine/src/cmd/mail.rs crates/ui-egui/src/lib.rs
 msgid "Save All Attachments"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/reading.rs
+#: crates/ui-egui/src/reading.rs crates/ui-egui/src/window_files.rs
 msgid "Save All Attachments…"
 msgstr ""
 
@@ -14041,12 +14036,12 @@ msgid "Save As"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/opened_message.rs crates/ui-egui/src/reading.rs
+#: crates/ui-egui/src/opened_message.rs crates/ui-egui/src/reading.rs crates/ui-egui/src/window_files.rs
 msgid "Save As…"
 msgstr ""
 
 #. command label
-#: crates/engine/src/cmd/mail.rs
+#: crates/engine/src/cmd/mail.rs crates/ui-egui/src/lib.rs
 msgid "Save Attachment"
 msgstr ""
 
@@ -17768,7 +17763,12 @@ msgid "The message for your administrator could not be made."
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/attachment_open.rs
+#: crates/ui-egui/src/window_files.rs
+msgid "The message has no attachments to save"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/window_files.rs
 msgid "The message has no such attachment"
 msgstr ""
 
@@ -25934,7 +25934,7 @@ msgid "{name} answered this invitation."
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/attachment_open.rs
+#: crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/window_files.rs
 msgid "{name} can't be read as a message: save it with Save As"
 msgstr ""
 
@@ -25963,8 +25963,8 @@ msgstr ""
 msgid "{name} couldn't be read ({why})"
 msgstr ""
 
-#. what a command says
-#: crates/engine/src/cmd/save_all.rs
+#. interface, what a command says
+#: crates/engine/src/cmd/save_all.rs crates/ui-egui/src/window_files.rs
 msgid "{name} couldn't be saved: the folder has too many files of that name"
 msgstr ""
 
@@ -26068,6 +26068,11 @@ msgstr ""
 msgid "{name} is made again on its server from what is shown here: a photo, or anything else its card had, isn't in it."
 msgstr ""
 
+#. interface
+#: crates/ui-egui/src/window_files.rs
+msgid "{name} is nested too deep to open here: save it with Save As"
+msgstr ""
+
 #. what a command says
 #: crates/engine/src/cmd/contacts_move.rs
 msgid "{name} is still being sent to its server: try again shortly."
@@ -26076,6 +26081,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/reading/warnings.rs
 msgid "{name} is the name of someone you know, but this message came from {real}, which isn't one of their addresses."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/window_files.rs
+msgid "{name} is too large to open while these windows are open: close one, or save it with Save As"
 msgstr ""
 
 #. what a command says

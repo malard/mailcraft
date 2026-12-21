@@ -5939,7 +5939,7 @@ msgid "Double-click to download {name}"
 msgstr "Fai doppio clic per scaricare {name}"
 
 #. interface
-#: crates/ui-egui/src/compose.rs
+#: crates/ui-egui/src/compose.rs crates/ui-egui/src/reading.rs
 #, fuzzy
 msgid "Double-click to open {name}"
 msgstr "Fai doppio clic per aprire {name}"
@@ -6101,7 +6101,7 @@ msgid "Downloaded pictures and opened attachments can't be told apart by account
 msgstr "Le immagini scaricate e gli allegati aperti non si possono distinguere per account: File › Info › Rimuovi i dati di MailCraft da questo computer li cancella."
 
 #. interface
-#: crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/files.rs
+#: crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/files.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "Downloaded {name}"
 msgstr "{name} scaricato"
@@ -6113,7 +6113,7 @@ msgid "Downloaded {name}: open it to print"
 msgstr "{name} scaricato: aprilo per stamparlo"
 
 #. interface
-#: crates/ui-egui/src/files.rs
+#: crates/ui-egui/src/files.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "Downloaded {n} attachment"
 msgid_plural "Downloaded {n} attachments"
@@ -11847,12 +11847,6 @@ msgid "Move the Appointments Only"
 msgstr "Sposta solo gli appuntamenti"
 
 #. interface
-#: crates/ui-egui/src/reading.rs
-#, fuzzy
-msgid "Move the message to a folder to open or save its attachments"
-msgstr "Sposta il messaggio in una cartella per aprire o salvare i suoi allegati"
-
-#. interface
 #: crates/ui-egui/src/move_items.rs
 #, fuzzy
 msgid "Move the selected items to the folder:"
@@ -13058,7 +13052,7 @@ msgid "No unread messages"
 msgstr "Nessun messaggio da leggere"
 
 #. interface
-#: crates/ui-egui/src/windows.rs
+#: crates/ui-egui/src/window_files.rs crates/ui-egui/src/windows.rs
 #, fuzzy
 msgid "No window shows a message file"
 msgstr "Nessuna finestra mostra un file di messaggio"
@@ -14140,7 +14134,7 @@ msgid "Only you choose how this account signs, in the window"
 msgstr "Solo tu scegli come firma questo account, nella finestra"
 
 #. android, interface, ribbon
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/reading.rs crates/ui-egui/src/reading/encrypted.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/tasks_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/reading.rs crates/ui-egui/src/reading/encrypted.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/tasks_view.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "Open"
 msgstr "Apri"
@@ -14162,7 +14156,7 @@ msgid "Open & Export"
 msgstr "Apri ed esporta"
 
 #. command label
-#: crates/engine/src/cmd/mail.rs
+#: crates/engine/src/cmd/mail.rs crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Open Attachment"
 msgstr "Apri allegato"
@@ -16895,13 +16889,13 @@ msgstr ""
 "gli allegati"
 
 #. command label
-#: crates/engine/src/cmd/mail.rs
+#: crates/engine/src/cmd/mail.rs crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Save All Attachments"
 msgstr "Salva tutti gli allegati"
 
 #. interface
-#: crates/ui-egui/src/reading.rs
+#: crates/ui-egui/src/reading.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "Save All Attachments…"
 msgstr "Salva tutti gli allegati…"
@@ -16913,13 +16907,13 @@ msgid "Save As"
 msgstr "Salva con nome"
 
 #. interface
-#: crates/ui-egui/src/opened_message.rs crates/ui-egui/src/reading.rs
+#: crates/ui-egui/src/opened_message.rs crates/ui-egui/src/reading.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "Save As…"
 msgstr "Salva con nome…"
 
 #. command label
-#: crates/engine/src/cmd/mail.rs
+#: crates/engine/src/cmd/mail.rs crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Save Attachment"
 msgstr "Salva allegato"
@@ -21389,7 +21383,12 @@ msgid "The message for your administrator could not be made."
 msgstr "Impossibile creare il messaggio per l'amministratore."
 
 #. interface
-#: crates/ui-egui/src/attachment_open.rs
+#: crates/ui-egui/src/window_files.rs
+msgid "The message has no attachments to save"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "The message has no such attachment"
 msgstr "Il messaggio non ha questo allegato"
@@ -31182,7 +31181,7 @@ msgid "{name} answered this invitation."
 msgstr "{name} ha risposto a questo invito."
 
 #. interface
-#: crates/ui-egui/src/attachment_open.rs
+#: crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/window_files.rs
 msgid "{name} can't be read as a message: save it with Save As"
 msgstr ""
 
@@ -31216,8 +31215,8 @@ msgstr "Impossibile leggere {name}"
 msgid "{name} couldn't be read ({why})"
 msgstr "Impossibile leggere {name} ({why})"
 
-#. what a command says
-#: crates/engine/src/cmd/save_all.rs
+#. interface, what a command says
+#: crates/engine/src/cmd/save_all.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "{name} couldn't be saved: the folder has too many files of that name"
 msgstr "Impossibile salvare {name}: la cartella contiene troppi file con quel nome"
@@ -31341,6 +31340,11 @@ msgstr ""
 msgid "{name} is made again on its server from what is shown here: a photo, or anything else its card had, isn't in it."
 msgstr "{name} viene ricreato sul suo server da ciò che è mostrato qui: una foto, o altro che la sua scheda conteneva, non è incluso."
 
+#. interface
+#: crates/ui-egui/src/window_files.rs
+msgid "{name} is nested too deep to open here: save it with Save As"
+msgstr ""
+
 #. what a command says
 #: crates/engine/src/cmd/contacts_move.rs
 #, fuzzy
@@ -31352,6 +31356,11 @@ msgstr "{name} è ancora in fase di invio al suo server: riprova tra poco."
 #, fuzzy
 msgid "{name} is the name of someone you know, but this message came from {real}, which isn't one of their addresses."
 msgstr "{name} è il nome di una persona che conosce, ma questo messaggio è arrivato da {real}, che non è uno dei suoi indirizzi."
+
+#. interface
+#: crates/ui-egui/src/window_files.rs
+msgid "{name} is too large to open while these windows are open: close one, or save it with Save As"
+msgstr ""
 
 #. what a command says
 #: crates/engine/src/cmd/file.rs
@@ -33077,6 +33086,10 @@ msgstr "−Bin"
 #, fuzzy
 msgid "−Lines"
 msgstr "−Righe"
+
+#, fuzzy
+#~ msgid "Move the message to a folder to open or save its attachments"
+#~ msgstr "Sposta il messaggio in una cartella per aprire o salvare i suoi allegati"
 
 #, fuzzy
 #~ msgid "Add address"

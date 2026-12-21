@@ -9,8 +9,8 @@
 //!
 //! The message goes through the display path of every message (`crates/html`, the same checks);
 //! its own pictures (`cid:`) are shown and pictures on the web are never fetched for it (it has no
-//! folder or sender record to judge by: file it to have them asked about). Its attachments are
-//! listed; they are opened and saved once the message is filed.
+//! folder or sender record to judge by: file it to have them asked about). Its attachments open
+//! and save from the window's memory (`window_files`, #3112).
 
 use std::sync::Arc;
 

@@ -67,8 +67,9 @@ pub(crate) enum What {
     /// until it is saved.
     Event { event: Option<(Id, String)>, form: Box<Form> },
     /// A message file that was opened and is not in the mailbox (#515): read-only, in memory
-    /// only, with the file's bytes for Save As and for filing it.
-    File { message: Arc<Message>, bytes: Arc<Vec<u8>> },
+    /// only, with the file's bytes for Save As and for filing it, and how many attached messages
+    /// deep it is (#3112: one opened from another such window is one deeper).
+    File { message: Arc<Message>, bytes: Arc<Vec<u8>>, depth: usize },
     /// A message being written (#286), by its id in the engine, and the tab of its ribbon in view.
     Compose { compose: u64, tab: &'static str },
 }
@@ -189,6 +190,9 @@ pub struct Windows {
     /// The windows taken out of `open` while they are laid out ([`show`]): their numbers, and the
     /// message being written each shows, so that what runs inside one still finds them.
     out: Vec<(u64, Option<u64>)>,
+    /// Commands asked for inside a window while it was laid out, which need it back among the
+    /// open ones: run once they all are ([`Windows::run_after`]).
+    after: Vec<(&'static str, Value)>,
     /// A window of the system drew the dialog this frame, over itself: the main window doesn't.
     pub(crate) dialog_shown: bool,
     /// The message being written whose window opened the dialog that is open (Insert Link, Word
@@ -291,10 +295,43 @@ impl Windows {
 
     /// Open a window for a message file ([`crate::opened_message`]); `Err` at the bound.
     pub(crate) fn add_file(&mut self, message: Arc<Message>, bytes: Arc<Vec<u8>>) -> Result<u64, String> {
+        self.add_file_at(message, bytes, 0)
+    }
+
+    /// Run command `id` once the windows are laid out (for one that names the window it was
+    /// asked from, which is taken out of the open ones meanwhile). At most a few a frame.
+    pub(crate) fn run_after(&mut self, id: &'static str, params: Value) {
+        if self.after.len() < 8 {
+            self.after.push((id, params));
+        }
+    }
+
+    /// [`Windows::add_file`], for an attached message `depth` deep in other such windows.
+    pub(crate) fn add_file_at(&mut self, message: Arc<Message>, bytes: Arc<Vec<u8>>, depth: usize) -> Result<u64, String> {
         if self.open.len() >= MAX_WINDOWS {
             return Err(tl!("Too many windows are open: close one first").to_string());
         }
-        Ok(self.add(What::File { message, bytes }, false))
+        Ok(self.add(What::File { message, bytes, depth }, false))
+    }
+
+    /// The message of the window numbered `window` when it shows a message file, with how deep it
+    /// is ([`What::File`]).
+    pub(crate) fn file(&self, window: u64) -> Option<(Arc<Message>, usize)> {
+        self.open.iter().find(|w| w.id == window).and_then(|w| match &w.what {
+            What::File { message, depth, .. } => Some((message.clone(), *depth)),
+            _ => None,
+        })
+    }
+
+    /// How many bytes the windows of message files hold in all.
+    pub(crate) fn file_bytes(&self) -> u64 {
+        self.open
+            .iter()
+            .map(|w| match &w.what {
+                What::File { bytes, .. } => u64::try_from(bytes.len()).unwrap_or(u64::MAX),
+                _ => 0,
+            })
+            .fold(0u64, u64::saturating_add)
     }
 
     /// `by_agent`: the control channel opened it ([`Open::by_agent`]).
@@ -555,7 +592,7 @@ fn move_opened(app: &mut MailApp, p: &Value) -> Result<Value, String> {
 /// bytes are answered as `data` (base64), as exports do.
 fn save_opened(app: &mut MailApp, p: &Value) -> Result<Value, String> {
     let window = opened_file(app, p)?;
-    let What::File { message, bytes } = &window.what else { return Err(tl!("No window shows a message file").to_string()) };
+    let What::File { message, bytes, .. } = &window.what else { return Err(tl!("No window shows a message file").to_string()) };
     let name = mailcraft_engine::cmd::file::eml_name(message);
     match p.get("path").and_then(Value::as_str) {
         #[cfg(not(target_arch = "wasm32"))]
@@ -1123,6 +1160,9 @@ pub fn show(app: &mut MailApp, ctx: &egui::Context) {
         ctx.request_repaint();
     }
     app.windows.open = kept;
+    for (id, params) in std::mem::take(&mut app.windows.after) {
+        let _ = app.run(id, params);
+    }
 }
 
 /// What a window is called: the message's subject, or the appointment's title and what it is.
@@ -1582,7 +1622,7 @@ fn contents(app: &mut MailApp, ui: &mut Ui, id: u64, what: &mut What, own_keys: 
             app.hit.scope(scope);
             if close { Verdict::Close } else { Verdict::Stay }
         }
-        What::File { message, bytes } => {
+        What::File { message, bytes, .. } => {
             let m = message.clone();
             let mut asked = crate::opened_message::Asked::default();
             egui::Panel::top(egui::Id::unique(("mailcraft-window-actions", id)))

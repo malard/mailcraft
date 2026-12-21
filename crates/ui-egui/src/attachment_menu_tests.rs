@@ -251,34 +251,6 @@ fn a_greyed_entry_is_greyed_in_both_menus() {
 }
 
 /// A message file that is not filed: its `▾` is greyed, takes no keyboard and opens nothing.
-#[test]
-fn an_unfiled_message_has_a_greyed_arrow() {
-    let dir = std::env::temp_dir().join(format!("mailcraft-attachment-menu-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("handed.eml");
-    let eml = "From: a@example.org\r\nTo: b@example.org\r\nSubject: Handed over\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"b\"\r\n\r\n--b\r\nContent-Type: text/plain\r\n\r\nSee the file.\r\n--b\r\nContent-Type: application/pdf; name=\"handed.pdf\"\r\nContent-Disposition: attachment; filename=\"handed.pdf\"\r\nContent-Transfer-Encoding: base64\r\n\r\naGVsbG8=\r\n--b--\r\n";
-    std::fs::write(&path, eml).unwrap();
-    let (mut h, o) = window();
-    h.state_mut().open_from_system(&path.to_string_lossy());
-    h.run_steps(8);
-    let w = crate::windows::inspect(h.state()).as_array().unwrap().iter().find(|w| w["kind"] == "file").and_then(|w| w["id"].as_u64());
-    let w = w.expect("a window for the file");
-    let drop = h.state().hit.rect_in(w, "attachmentMenu", attachment_key(0, 0)).expect("the file's ▾");
-    click(&mut h, drop.center(), PointerButton::Primary, 1);
-    assert!(!egui::Popup::is_any_open(&h.ctx), "no menu");
-    assert!(h.query_by_label("Attachment options for handed.pdf").is_none(), "not a button");
-    // Its hover text says why.
-    // (A click hides tooltips until the pointer moves.)
-    h.hover_at(drop.center() + egui::vec2(0.0, 200.0));
-    h.run_steps(5);
-    h.hover_at(drop.center());
-    h.run_steps(60);
-    assert!(h.query_all_by_label_contains("Move the message to a folder to open or save its attachments").next().is_some());
-    assert!(opened(&o).is_empty());
-    let _ = std::fs::remove_dir_all(dir);
-}
-
 /// A very long name and a right-to-left override in a narrow window: nothing panics, the chip
 /// keeps its width bound, and the `▾` stays inside it.
 #[test]

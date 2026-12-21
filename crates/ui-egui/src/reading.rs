@@ -1022,7 +1022,10 @@ fn file_item(
     let main_rect = Rect::from_min_max(r.min, pos2(drop_rect.min.x, r.max.y));
     // (Files of an opened Encrypted message are in memory only: nothing opens or saves them yet.)
     let opened = app.session.is_decrypted_view(m);
-    let filed = m.id != 0 && !opened;
+    // A message file's window (#515, #3112): its files open and save from the window's memory.
+    // (Laid out inside the window, which is out of the open ones meanwhile.)
+    let window = Some(app.hit.window()).filter(|w| m.id == 0 && !opened && *w != 0);
+    let filed = (m.id != 0 && !opened) || window.is_some();
     let resp = ui.interact(main_rect, ui.make_persistent_id(("attachment", m.id, index)), Sense::click());
     let drop_sense = if filed { Sense::click() } else { Sense::hover() };
     let drop = ui.interact(drop_rect, ui.make_persistent_id(("attachmentMenu", m.id, index)), drop_sense);
@@ -1057,16 +1060,25 @@ fn file_item(
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, shown));
     paint(&ui.painter().with_clip_rect(main_rect.intersect(ui.clip_rect())), main_rect);
     // Double-click opens it, as in Outlook; its menu opens or saves it.
-    // (A message that is not in the mailbox has no number to name it by: attachments are
-    // opened and saved once it is filed, and its `▾` is greyed and opens nothing.)
     if !filed {
-        let why = if opened {
-            tl!("Files in an Encrypted message can't be opened or saved yet")
-        } else {
-            tl!("Move the message to a folder to open or save its attachments")
-        };
-        resp.on_hover_text(why);
-        drop.on_hover_text(why);
+        if opened {
+            let why = tl!("Files in an Encrypted message can't be opened or saved yet");
+            resp.on_hover_text(why);
+            drop.on_hover_text(why);
+        }
+        return;
+    }
+    // In a message file's window: from the window's memory, with only what applies there.
+    if let Some(window) = window {
+        let resp = resp.on_hover_text(crate::i18n::fmt(tl!("Double-click to open {name}"), &[("name", shown)]));
+        if resp.double_clicked() {
+            app.windows.run_after(crate::window_files::OPEN, json!({"window": window, "index": index}));
+        }
+        resp.context_menu(|ui| crate::window_files::menu(ui, app, window, index));
+        let label = crate::i18n::fmt(tl!("Attachment options for {name}"), &[("name", shown)]);
+        drop.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &label));
+        let drop = drop.on_hover_text(tl!("Attachment options"));
+        egui::Popup::menu(&drop).show(|ui| crate::window_files::menu(ui, app, window, index));
         return;
     }
     let hint = tl!("Click to select {name}; double-click to open it");

@@ -5963,7 +5963,7 @@ msgid "Double-click to download {name}"
 msgstr "Dvokliknite za prenos {name}"
 
 #. interface
-#: crates/ui-egui/src/compose.rs
+#: crates/ui-egui/src/compose.rs crates/ui-egui/src/reading.rs
 #, fuzzy
 msgid "Double-click to open {name}"
 msgstr "Dvokliknite za odpiranje {name}"
@@ -6125,7 +6125,7 @@ msgid "Downloaded pictures and opened attachments can't be told apart by account
 msgstr "Prenesenih slik in odprtih prilog ni mogoče ločiti po računu: Datoteka › Informacije › Odstrani podatke MailCraft iz tega računalnika jih počisti."
 
 #. interface
-#: crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/files.rs
+#: crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/files.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "Downloaded {name}"
 msgstr "Preneseno {name}"
@@ -6137,7 +6137,7 @@ msgid "Downloaded {name}: open it to print"
 msgstr "Prenesena datoteka {name}: odprite jo za tiskanje"
 
 #. interface
-#: crates/ui-egui/src/files.rs
+#: crates/ui-egui/src/files.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "Downloaded {n} attachment"
 msgid_plural "Downloaded {n} attachments"
@@ -11916,12 +11916,6 @@ msgid "Move the Appointments Only"
 msgstr "Premakni samo sestanke"
 
 #. interface
-#: crates/ui-egui/src/reading.rs
-#, fuzzy
-msgid "Move the message to a folder to open or save its attachments"
-msgstr "Premaknite sporočilo v mapo, da odprete ali shranite njegove priloge"
-
-#. interface
 #: crates/ui-egui/src/move_items.rs
 #, fuzzy
 msgid "Move the selected items to the folder:"
@@ -13132,7 +13126,7 @@ msgid "No unread messages"
 msgstr "Ni neprebranih sporočil"
 
 #. interface
-#: crates/ui-egui/src/windows.rs
+#: crates/ui-egui/src/window_files.rs crates/ui-egui/src/windows.rs
 #, fuzzy
 msgid "No window shows a message file"
 msgstr "Nobeno okno ne prikazuje datoteke sporočila"
@@ -14216,7 +14210,7 @@ msgid "Only you choose how this account signs, in the window"
 msgstr "Samo vi izberete, kako ta račun podpisuje, v oknu"
 
 #. android, interface, ribbon
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/reading.rs crates/ui-egui/src/reading/encrypted.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/tasks_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/reading.rs crates/ui-egui/src/reading/encrypted.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/tasks_view.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "Open"
 msgstr "Odpri"
@@ -14238,7 +14232,7 @@ msgid "Open & Export"
 msgstr "Odpri & izvozi"
 
 #. command label
-#: crates/engine/src/cmd/mail.rs
+#: crates/engine/src/cmd/mail.rs crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Open Attachment"
 msgstr "Odpri prilogo"
@@ -16984,13 +16978,13 @@ msgstr ""
 "priponke"
 
 #. command label
-#: crates/engine/src/cmd/mail.rs
+#: crates/engine/src/cmd/mail.rs crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Save All Attachments"
 msgstr "Shrani vse priloge"
 
 #. interface
-#: crates/ui-egui/src/reading.rs
+#: crates/ui-egui/src/reading.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "Save All Attachments…"
 msgstr "Shrani vse priloge…"
@@ -17002,13 +16996,13 @@ msgid "Save As"
 msgstr "Shrani kot"
 
 #. interface
-#: crates/ui-egui/src/opened_message.rs crates/ui-egui/src/reading.rs
+#: crates/ui-egui/src/opened_message.rs crates/ui-egui/src/reading.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "Save As…"
 msgstr "Shrani kot…"
 
 #. command label
-#: crates/engine/src/cmd/mail.rs
+#: crates/engine/src/cmd/mail.rs crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Save Attachment"
 msgstr "Shrani prilogo"
@@ -21508,7 +21502,12 @@ msgid "The message for your administrator could not be made."
 msgstr "Sporočila za vašega skrbnika ni bilo mogoče ustvariti."
 
 #. interface
-#: crates/ui-egui/src/attachment_open.rs
+#: crates/ui-egui/src/window_files.rs
+msgid "The message has no attachments to save"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "The message has no such attachment"
 msgstr "Sporočilo nima take priloge"
@@ -31377,7 +31376,7 @@ msgid "{name} answered this invitation."
 msgstr "{name} je odgovoril(a) na to povabilo."
 
 #. interface
-#: crates/ui-egui/src/attachment_open.rs
+#: crates/ui-egui/src/attachment_open.rs crates/ui-egui/src/window_files.rs
 msgid "{name} can't be read as a message: save it with Save As"
 msgstr ""
 
@@ -31411,8 +31410,8 @@ msgstr "{name} ni bilo mogoče prebrati"
 msgid "{name} couldn't be read ({why})"
 msgstr "{name} ni bilo mogoče prebrati ({why})"
 
-#. what a command says
-#: crates/engine/src/cmd/save_all.rs
+#. interface, what a command says
+#: crates/engine/src/cmd/save_all.rs crates/ui-egui/src/window_files.rs
 #, fuzzy
 msgid "{name} couldn't be saved: the folder has too many files of that name"
 msgstr "{name} ni bilo mogoče shraniti: v mapi je preveč datotek s tem imenom"
@@ -31536,6 +31535,11 @@ msgstr ""
 msgid "{name} is made again on its server from what is shown here: a photo, or anything else its card had, isn't in it."
 msgstr "{name} je v strežniku znova ustvarjen iz tega, kar je prikazano tukaj: fotografije ali česar koli drugega, kar je imela kartica, v njem ni."
 
+#. interface
+#: crates/ui-egui/src/window_files.rs
+msgid "{name} is nested too deep to open here: save it with Save As"
+msgstr ""
+
 #. what a command says
 #: crates/engine/src/cmd/contacts_move.rs
 #, fuzzy
@@ -31547,6 +31551,11 @@ msgstr "{name} se še vedno pošilja na svoj strežnik: poskusite znova čez tre
 #, fuzzy
 msgid "{name} is the name of someone you know, but this message came from {real}, which isn't one of their addresses."
 msgstr "{name} je ime osebe, ki jo poznate, vendar je to sporočilo prišlo z naslova {real}, ki ni med naslovi te osebe."
+
+#. interface
+#: crates/ui-egui/src/window_files.rs
+msgid "{name} is too large to open while these windows are open: close one, or save it with Save As"
+msgstr ""
 
 #. what a command says
 #: crates/engine/src/cmd/file.rs
@@ -33563,6 +33572,10 @@ msgstr "−Bin"
 #, fuzzy
 msgid "−Lines"
 msgstr "−Vrstice"
+
+#, fuzzy
+#~ msgid "Move the message to a folder to open or save its attachments"
+#~ msgstr "Premaknite sporočilo v mapo, da odprete ali shranite njegove priloge"
 
 #, fuzzy
 #~ msgid "Add address"

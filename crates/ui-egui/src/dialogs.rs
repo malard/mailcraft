@@ -662,6 +662,11 @@ pub fn confirmation(app: &MailApp, id: &str, params: &Value) -> Option<Question>
             question(&title, text, &action)
         }
         crate::attachment_open::OPEN_DRAFT => crate::attachment_open::draft_question(app, params),
+        // The same, for a file of a message-file window (#3112).
+        crate::window_files::OPEN => {
+            let (title, text, action) = crate::window_files::question(app, params)?;
+            question(&title, text, &action)
+        }
         "mail.delete" | "mail.deletePermanently" => {
             // What the selection stands for: a conversation's row, every message of it the list
             // shows (#503); a collapsed group's row, nothing (#929). As the command takes it.

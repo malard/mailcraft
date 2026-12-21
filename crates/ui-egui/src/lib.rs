@@ -435,6 +435,7 @@ mod week_start_tests;
 pub mod widgets;
 #[cfg(test)]
 mod window_alt_tests;
+mod window_files;
 pub mod window_geometry;
 pub mod window_places;
 pub mod windows;
@@ -1884,6 +1885,24 @@ pub const UI_COMMANDS: &[(&str, &str, &str, &str)] = &[
         "Save Message File As",
         "Window",
         r#"{"window"?: number (default: the message-file window in front), "path"?: string} — writes the file of a window that shows a message file to `path`; without one, answers {"name", "bytes", "data" (base64)}. Never for an agent"#,
+    ),
+    (
+        "ui.openWindowAttachment",
+        "Open Attachment",
+        "Window",
+        r#"{"window": number, "index": number, "confirmed"?: bool} — opens a file of the message a message-file window shows (#3112), from the window's memory, as `mail.openAttachment` opens one from the mailbox: programs and the like are refused, kinds that ask first need `"confirmed": true`; an attached message opens in another such window (at most 8 deep, 256 MB held by them all) and answers {"name", "window"}. Never for an agent"#,
+    ),
+    (
+        "ui.saveWindowAttachment",
+        "Save Attachment",
+        "Window",
+        r#"{"window": number, "index": number, "path"?: string} — writes a file of the message a message-file window shows to `path`; without one, the window asks where (the browser downloads it), and where nothing can ask, answers {"name", "bytes", "data" (base64)}. Never for an agent"#,
+    ),
+    (
+        "ui.saveAllWindowAttachments",
+        "Save All Attachments",
+        "Window",
+        r#"{"window": number, "path"?: string (a folder that is there)} — writes every file the message of a message-file window lists into `path`, each under its safe name, numbered past a file of that name already there, never over one; without one, the window asks for a folder (the browser downloads each), and where nothing can ask, answers {"saved", "files": [{"name", "bytes", "data"}]}. Never for an agent"#,
     ),
     (
         "ui.eventWindow",
@@ -4140,6 +4159,7 @@ impl MailApp {
                     .or_else(|| graph_switch::ui_command(self, id, p))
                     .or_else(|| updates::ui_command(self, id, p))
                     .or_else(|| attachment_open::ui_command(self, id, p))
+                    .or_else(|| window_files::ui_command(self, id, p))
                     .or_else(|| nav::ui_command(self, id, p))
                     .or_else(|| report_problem::ui_command(self, id, p))
                     .or_else(|| sender_images::ui_command(self, id, p));

@@ -51,7 +51,7 @@ pub(crate) fn question(app: &MailApp, p: &Value) -> Option<(String, String, Stri
     warning(&a.name)
 }
 
-fn warning(name: &str) -> Option<(String, String, String)> {
+pub(crate) fn warning(name: &str) -> Option<(String, String, String)> {
     let shown = opening::file_name(name);
     let why = match opening::verdict(name) {
         Verdict::Macros => tl!("Files like this can carry macros, which run as programs do. Open it only if you know who sent it and expect it."),
@@ -171,7 +171,7 @@ fn open_draft(app: &mut MailApp, p: &Value) -> Result<Value, String> {
     handoff(app, file, &bytes, true)
 }
 
-fn checked_file(name: &str, p: &Value, draft: bool) -> Result<String, String> {
+pub(crate) fn checked_file(name: &str, p: &Value, draft: bool) -> Result<String, String> {
     let verdict = opening::verdict(name);
     if verdict == Verdict::Blocked {
         return Err(if draft {
@@ -188,7 +188,7 @@ fn checked_file(name: &str, p: &Value, draft: bool) -> Result<String, String> {
     Ok(opening::file_name(name))
 }
 
-fn handoff(app: &mut MailApp, file: String, bytes: &[u8], draft: bool) -> Result<Value, String> {
+pub(crate) fn handoff(app: &mut MailApp, file: String, bytes: &[u8], draft: bool) -> Result<Value, String> {
     if let Some(open_file) = &app.services.open_file {
         open_file(&file, bytes)?;
         app.status(crate::i18n::fmt(tl!("Opening {name}"), &[("name", &file)]));
