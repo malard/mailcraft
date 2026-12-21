@@ -13,8 +13,12 @@ use crate::Session;
 struct Temp(PathBuf);
 
 impl Temp {
+    /// A folder of its own: two tests that use one name at once (one runs another's body) never
+    /// share it, so neither removes what the other is still working in.
     fn new(name: &str) -> Temp {
-        let dir = std::env::temp_dir().join(format!("mailcraft-store-{}-{name}", std::process::id()));
+        static MADE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let n = MADE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!("mailcraft-store-{}-{n}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         Temp(dir)
@@ -2333,4 +2337,12 @@ fn a_clear_of_the_cache_from_another_test_waits_for_one_that_counts_on_it() {
     stop.store(true, std::sync::atomic::Ordering::Relaxed);
     let _ = clearing.join();
     assert!(result.is_ok(), "a clear from elsewhere took what the test had just fetched");
+}
+
+#[test]
+fn two_folders_of_one_name_are_two_folders() {
+    let (one, other) = (Temp::new("same"), Temp::new("same"));
+    assert_ne!(one.0, other.0);
+    drop(one);
+    assert!(other.0.is_dir(), "the first one's end took the second's folder");
 }
