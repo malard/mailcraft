@@ -1698,11 +1698,16 @@ mod tests {
                 std::thread::sleep(patience);
                 return Err(ErrorKind::TimedOut.into());
             }
+            // The one that answers is slow to be reached, as on a busy machine, where a thread
+            // waits its turn: well inside its head start, it must still be the only one tried.
+            std::thread::sleep(Duration::from_millis(100));
             TcpStream::connect_timeout(&address, patience)
         });
         let mut allowed = dead.clone();
         allowed.push(good);
-        let limits = Limits { head_start: Duration::from_millis(80), connect: Duration::from_millis(1_500), ..quick() };
+        // The head start is wide enough that a busy machine's delay in reaching the one that
+        // answers (above) doesn't let the next one in, and short beside the time to connect.
+        let limits = Limits { head_start: Duration::from_millis(300), connect: Duration::from_millis(1_500), ..quick() };
         let found = Mutex::new(Vec::new());
         let names = |_: &str, _: u16, _: Duration, _: &Cancel| found.lock().unwrap().clone();
         let reach = Reach { lookup: &names, stand_ins: &allowed, dial: Some(dial) };
@@ -1722,15 +1727,15 @@ mod tests {
         // IPv6 and no way there: it costs its head start, not the eight seconds it would be given.
         let (result, took, tried) = get(&[dead[0], good]);
         assert_eq!((result, tried), (Ok(picture()), vec![dead[0], good]));
-        assert!(took >= Duration::from_millis(80) && took < Duration::from_millis(1_000), "{took:?}");
+        assert!(took >= Duration::from_millis(300) && took < Duration::from_millis(1_200), "{took:?}");
         // Two of them first: the kinds take turns, so the second one tried is the one that answers.
         let (result, took, tried) = get(&[dead[0], dead[1], good]);
         assert_eq!((result, tried), (Ok(picture()), vec![dead[0], good]));
-        assert!(took < Duration::from_millis(1_000), "{took:?}");
+        assert!(took < Duration::from_millis(1_200), "{took:?}");
         // Dead ones of both kinds before it: each has its head start, and then it is the good one's turn.
         let (result, took, tried) = get(&[dead[2], dead[0], dead[1], good]);
         assert_eq!((result, tried), (Ok(picture()), vec![dead[2], dead[0], good]));
-        assert!(took >= Duration::from_millis(160) && took < Duration::from_millis(1_300), "{took:?}");
+        assert!(took >= Duration::from_millis(600) && took < Duration::from_millis(1_450), "{took:?}");
         // None of them answers: given up on when the last of them has had its time, with a reason.
         let (result, took, tried) = get(&[dead[0], dead[2]]);
         assert!(
