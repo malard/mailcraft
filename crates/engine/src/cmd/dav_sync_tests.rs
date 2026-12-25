@@ -6666,3 +6666,82 @@ fn delta_read_with_old_token_does_not_mark_tasks_synced_until_backfill_completes
     let col = s.mailbox.account(id).unwrap().dav.as_ref().unwrap().collections.iter().find(|c| c.href == MIXED).unwrap();
     assert!(col.tasks_synced, "forced backfill completion marks tasks_synced");
 }
+
+const MIXED: &str = "https://dav.example.org/cal/ada/mixed/";
+
+/// A calendar that takes appointments and to-dos, `components` of it.
+fn mixed_listing(components: &[&str]) -> DavListing {
+    let one = mailcraft_model::DavCalendar {
+        href: MIXED.into(),
+        name: "Mixed".into(),
+        components: components.iter().map(|c| (*c).to_string()).collect(),
+        ..Default::default()
+    };
+    let (calendars, task_lists) = if components.contains(&"VEVENT") { (vec![one], vec![]) } else { (vec![], vec![one]) };
+    DavListing { calendars, task_lists, complete: true, ..Default::default() }
+}
+
+/// What a read of it brings: each resource's name, ETag and document.
+fn mixed_read(docs: &[(&str, &str, String)], token: &str) -> DavRead {
+    let changes = docs
+        .iter()
+        .map(|(name, etag, raw)| DavChange { href: format!("{MIXED}{name}"), etag: (*etag).into(), raw: Some(raw.clone()), gone: false })
+        .collect();
+    DavRead { href: MIXED.into(), state: DavReadState::Read, complete: true, sync_token: token.into(), changes, ..Default::default() }
+}
+
+fn mixed_state(s: &Session, id: Id) -> mailcraft_model::DavCollectionState {
+    s.mailbox.account(id).unwrap().dav.as_ref().unwrap().collections.iter().find(|c| c.href == MIXED).unwrap().clone()
+}
+
+/// With as many to-dos here as an account may have, a calendar that holds both goes on: what
+/// changed among its appointments is not asked for again and again for the sake of a to-do that
+/// finds no room. The to-dos left out are had once there is room.
+#[test]
+fn to_dos_that_find_no_room_do_not_hold_up_the_appointments_beside_them() {
+    use mailcraft_model::dav_down::MAX_DAV_TASKS;
+    let (mut s, id) = session();
+    apply(&mut s, id, Some(mixed_listing(&["VEVENT", "VTODO"])), vec![mixed_read(&[], "t0")]);
+    for n in 0..MAX_DAV_TASKS {
+        let origin = mailcraft_model::Origin { account: id, id: format!("{MIXED}f{n}.ics"), change_key: "\"1\"".into(), ..Default::default() };
+        s.mailbox.add_task(mailcraft_model::Task { title: "F".into(), list: MIXED.into(), origin, ..Default::default() });
+    }
+    let docs = [("over.ics", "\"1\"", vtodo_ics("over", "Over")), ("a.ics", "\"1\"", event("a", 2, "A"))];
+    let said = apply(&mut s, id, None, vec![mixed_read(&docs, "t1")]);
+    assert_eq!((said["problem"].as_str(), titles(&s)), (Some("full"), vec!["A".to_string()]), "said, and the appointment is here");
+    assert_eq!(mixed_state(&s, id).sync_token, "t1", "what comes after is asked for");
+    // Nor is it fetched again at each run.
+    let ask = s.run("sync.davRequest", &json!({"account": id})).unwrap();
+    let known = ask["ask"]["collections"][0]["known"].as_array().unwrap().clone();
+    assert!(known.iter().any(|k| k["href"] == format!("{MIXED}over.ics")), "named as read");
+    // Some go: the calendar is read for its to-dos once more, and the one left out comes.
+    let some: Vec<Id> = s.mailbox.tasks.values().filter(|t| t.title == "F").take(MAX_DAV_TASKS / 2).map(|t| t.id).collect();
+    let gone = some
+        .iter()
+        .map(|t| DavChange { href: s.mailbox.task(*t).unwrap().origin.id.clone(), gone: true, ..Default::default() })
+        .collect();
+    apply(&mut s, id, None, vec![DavRead { changes: gone, ..mixed_read(&[], "t2") }]);
+    let ask = s.run("sync.davRequest", &json!({"account": id})).unwrap();
+    let asked = &ask["ask"]["collections"][0];
+    assert_eq!(asked["syncToken"], "", "read from the start");
+    assert!(!asked["known"].as_array().unwrap().iter().any(|k| k["href"] == format!("{MIXED}over.ics")));
+    apply(&mut s, id, None, vec![mixed_read(&docs, "t3")]);
+    assert!(s.mailbox.tasks.values().any(|t| t.title == "Over"));
+    let ask = s.run("sync.davRequest", &json!({"account": id})).unwrap();
+    assert_eq!(ask["ask"]["collections"][0]["syncToken"], "t3", "and then goes on as ever");
+}
+
+/// An appointment made here and not sent yet, in a calendar the server keeps only to-dos in from
+/// now on, stays on this computer and is named.
+#[test]
+fn an_unsent_appointment_in_a_calendar_that_takes_only_to_dos_now_is_kept() {
+    let (mut s, id) = session();
+    apply(&mut s, id, Some(mixed_listing(&["VEVENT", "VTODO"])), vec![mixed_read(&[("a.ics", "\"1\"", event("a", 2, "A"))], "t1")]);
+    let calendar = s.mailbox.calendars.iter().find(|c| c.origin.account == id).unwrap().id;
+    s.run("calendar.new", &json!({"title": "Mine", "start": "2026-11-05T09:00", "calendar": calendar})).unwrap();
+    s.run("sync.davRequest", &json!({"account": id})).unwrap();
+    let said = apply(&mut s, id, Some(mixed_listing(&["VTODO"])), vec![]);
+    let mine = s.mailbox.events.values().find(|e| e.title == "Mine").expect("kept");
+    assert_eq!((mine.origin.account, said["refused"].clone()), (0, json!(["Mine"])), "{said}");
+    assert!(s.mailbox.event_changes.is_empty());
+}

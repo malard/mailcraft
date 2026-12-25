@@ -1041,6 +1041,7 @@ fn dav_tasks_stay(out: &mut Mailbox, now: &Mailbox) {
             {
                 have.components.clone_from(&cur.components);
                 have.tasks_synced = cur.tasks_synced;
+                have.tasks_over = cur.tasks_over;
             }
         }
         let vtodo_only: Vec<_> =

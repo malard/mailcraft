@@ -1631,7 +1631,7 @@ fn take_in(s: &mut Session, download: &DavDownload) -> Result<Took, CmdError> {
             took.skipped += 1;
             continue;
         }
-        let mut read_in = ReadIn { changed: false, all: true };
+        let mut read_in = ReadIn { changed: false, all: true, over: false };
         let mut partly_hrefs: HashSet<String> = HashSet::new();
         if let Some(calendar) = calendar {
             let to = Target { account, calendar, collection: &state.href, now, pending: &pending };
@@ -1658,6 +1658,7 @@ fn take_in(s: &mut Session, download: &DavDownload) -> Result<Took, CmdError> {
             );
             read_in.changed |= task_in.changed;
             read_in.all &= task_in.all;
+            read_in.over = task_in.over;
         }
         if !partly_hrefs.is_empty() {
             for e in s.mailbox.events.values_mut().filter(|e| e.origin.account == account && partly_hrefs.contains(resource_of(&e.origin.id))) {
@@ -1674,6 +1675,13 @@ fn take_in(s: &mut Session, download: &DavDownload) -> Result<Took, CmdError> {
             }
         }
         changed |= read_in.changed;
+        if read_in.over
+            && let Some(c) =
+                s.mailbox.account_mut(account)?.dav.as_mut().and_then(|d| d.collections.iter_mut().find(|c| c.href == read.href && !c.contacts))
+        {
+            changed |= !c.tasks_over;
+            c.tasks_over = true;
+        }
         // The state moves with what was taken in, and only when all of it was: a change that
         // found no room here is asked for again, from where the token was.
         if !read_in.all {
@@ -1707,6 +1715,16 @@ fn take_in(s: &mut Session, download: &DavDownload) -> Result<Took, CmdError> {
             && let Some(backfill) = s.dav_task_backfill.get_mut(&account)
         {
             backfill.remove(&read.href);
+        }
+    }
+    // To-dos left out for want of room are had once there is some again (and enough of it that
+    // the calendar isn't read from the start for each one that goes).
+    if dav_tasks < MAX_DAV_TASKS / 10 * 9
+        && let Some(d) = s.mailbox.account_mut(account)?.dav.as_mut()
+    {
+        for c in d.collections.iter_mut().filter(|c| c.tasks_over) {
+            (c.tasks_over, c.tasks_synced) = (false, false);
+            changed = true;
         }
     }
     for href in std::mem::take(&mut took.reread) {
@@ -2130,6 +2148,8 @@ struct ReadIn {
     /// that is too large or no calendar): the read's token may be kept. Not when a change found
     /// no room here.
     all: bool,
+    /// To-dos were left out, as the account has as many as it may.
+    over: bool,
 }
 
 /// Takes in what one collection's read brought.
@@ -2350,7 +2370,7 @@ fn take_read(
             read_in.retain(|href, r| r.collection != collection || present.contains(href.as_str()));
         }
     }
-    ReadIn { changed: (took.added, took.updated, took.removed) != before, all }
+    ReadIn { changed: (took.added, took.updated, took.removed) != before, all, over: false }
 }
 
 fn record_backfill(s: &mut Session, account: Id, collection: &str, href: &str, etag: &str) {
@@ -2398,6 +2418,7 @@ fn take_tasks_read(
     } else {
         HashSet::new()
     };
+    let mut over = false;
     let mut queue_changed = false;
     let mut all = read.changes.len() <= MAX_CHANGES;
     let mut named: HashSet<&str> = HashSet::new();
@@ -2574,6 +2595,14 @@ fn take_tasks_read(
                     room.text = room.text.saturating_add(size);
                     took.added += 1;
                 }
+                // (Beside appointments: theirs is not to wait for a to-do. It counts as read, and
+                // is had once there is room, `tasks_over`.)
+                None if has_calendar && *dav_tasks >= MAX_DAV_TASKS => {
+                    took.skipped += 1;
+                    took.full = true;
+                    over = true;
+                    kept -= 1;
+                }
                 None => {
                     took.skipped += 1;
                     took.full = true;
@@ -2665,7 +2694,7 @@ fn take_tasks_read(
         s.mailbox.task_gone.retain(|g| !(g.account == account && g.list == collection && !present.contains(resource_of(&g.id))));
         queue_changed |= s.mailbox.task_gone.len() != had;
     }
-    ReadIn { changed: queue_changed || (took.added, took.updated, took.removed) != before, all }
+    ReadIn { changed: queue_changed || (took.added, took.updated, took.removed) != before, all, over }
 }
 
 /// Remembers a resource read in that no event here can be told by: one without an ETag (so that
