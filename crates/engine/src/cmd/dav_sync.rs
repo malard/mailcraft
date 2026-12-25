@@ -2387,6 +2387,17 @@ fn take_tasks_read(
         of_resource.entry(resource_of(&task.origin.id).to_string()).or_default().push(task.origin.id.clone());
     }
     let before = (took.added, took.updated, took.removed);
+    // (Looked for once: a read may bring thousands of resources beside tens of thousands of events.)
+    let with_event: HashSet<String> = if has_calendar {
+        let events = s.mailbox.events.values().filter(|e| e.origin.account == account).map(|e| resource_of(&e.origin.id));
+        events
+            .chain(s.mailbox.event_changes.iter().filter(|c| c.account == account).map(|c| resource_of(&c.remote)))
+            .filter(|href| within(collection, href))
+            .map(str::to_string)
+            .collect()
+    } else {
+        HashSet::new()
+    };
     let mut queue_changed = false;
     let mut all = read.changes.len() <= MAX_CHANGES;
     let mut named: HashSet<&str> = HashSet::new();
@@ -2412,7 +2423,7 @@ fn take_tasks_read(
                     if let Some(store) = docs.store() {
                         store.drop_one(&change.href);
                     }
-                } else if !s.mailbox.events.values().any(|e| e.origin.account == account && resource_of(&e.origin.id) == change.href)
+                } else if !with_event.contains(&change.href)
                     && let Some(store) = docs.store()
                 {
                     store.drop_one(&change.href);
@@ -2453,9 +2464,7 @@ fn take_tasks_read(
             if !has_calendar {
                 forget_seen(s, account, &change.href);
             }
-            let event_or_change = s.mailbox.events.values().any(|e| e.origin.account == account && resource_of(&e.origin.id) == change.href)
-                || s.mailbox.event_changes.iter().any(|c| c.account == account && resource_of(&c.remote) == change.href);
-            if (!has_calendar || !event_or_change)
+            if (!has_calendar || !with_event.contains(&change.href))
                 && let Some(store) = docs.store()
             {
                 store.drop_one(&change.href);
@@ -2481,9 +2490,7 @@ fn take_tasks_read(
             if !has_calendar {
                 remember(s, account, collection, change, now, true);
             }
-            let event_or_change = s.mailbox.events.values().any(|e| e.origin.account == account && resource_of(&e.origin.id) == change.href)
-                || s.mailbox.event_changes.iter().any(|c| c.account == account && resource_of(&c.remote) == change.href);
-            if (!has_calendar || !event_or_change)
+            if (!has_calendar || !with_event.contains(&change.href))
                 && let Some(store) = docs.store()
             {
                 store.drop_one(&change.href);
@@ -2595,9 +2602,7 @@ fn take_tasks_read(
             if needs_task_init {
                 record_backfill(s, account, collection, &change.href, &change.etag);
             }
-            let event_or_change = s.mailbox.events.values().any(|e| e.origin.account == account && resource_of(&e.origin.id) == change.href)
-                || s.mailbox.event_changes.iter().any(|c| c.account == account && resource_of(&c.remote) == change.href);
-            if (!has_calendar || !event_or_change)
+            if (!has_calendar || !with_event.contains(&change.href))
                 && let Some(store) = docs.store()
             {
                 store.drop_one(&change.href);
@@ -2609,9 +2614,7 @@ fn take_tasks_read(
                 record_backfill(s, account, collection, &change.href, &change.etag);
             }
         }
-        let event_or_change = s.mailbox.events.values().any(|e| e.origin.account == account && resource_of(&e.origin.id) == change.href)
-            || s.mailbox.event_changes.iter().any(|c| c.account == account && resource_of(&c.remote) == change.href);
-        if (!has_calendar || !event_or_change)
+        if (!has_calendar || !with_event.contains(&change.href))
             && let Some(store) = docs.store()
         {
             store.drop_one(&change.href);
@@ -2643,7 +2646,7 @@ fn take_tasks_read(
                     swept += 1;
                 }
             }
-            if (!has_calendar || !s.mailbox.events.values().any(|e| e.origin.account == account && resource_of(&e.origin.id) == resource))
+            if (!has_calendar || !with_event.contains(&resource))
                 && let Some(store) = docs.store()
             {
                 store.drop_one(&resource);
