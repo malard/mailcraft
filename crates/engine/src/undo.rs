@@ -1045,8 +1045,13 @@ fn dav_tasks_stay(out: &mut Mailbox, now: &Mailbox) {
         }
         let vtodo_only: Vec<_> =
             dav.collections.iter().filter(|c| crate::cmd::tasks::is_vtodo_col(c) && !calendar_hrefs.contains(&c.href)).cloned().collect();
-        was.collections.retain(|c| c.contacts || calendar_hrefs.contains(&c.href));
+        // (One that is in both stays in its place: the order is no change.)
+        was.collections.retain(|c| c.contacts || calendar_hrefs.contains(&c.href) || vtodo_only.iter().any(|v| v.href == c.href));
         for col in vtodo_only {
+            if let Some(have) = was.collections.iter_mut().find(|c| !c.contacts && c.href == col.href) {
+                *have = col;
+                continue;
+            }
             if was.collections.len() >= DavServer::MAX_COLLECTIONS {
                 let Some(gone) =
                     was.collections.iter().position(|c| !c.contacts && !dav.collections.iter().any(|cur| !cur.contacts && cur.href == c.href))
