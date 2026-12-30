@@ -11,6 +11,19 @@ fn option(args: &[&str]) -> (Control, Vec<String>) {
     (read, rest.collect())
 }
 
+#[test]
+fn the_owners_choice_counts_only_when_this_start_asks_for_nothing() {
+    let asked = Control { port: Some(7991), unread: None };
+    for remembered in [None, Some(45257)] {
+        for agents_only in [false, true] {
+            assert_eq!(Opened::choose(asked, agents_only, remembered), Opened { port: Some(7991), agents_only, by_start: true });
+            assert_eq!(Opened::choose(NO_PORT, agents_only, remembered), Opened { port: None, agents_only, by_start: true });
+            let ours = Opened::choose(Control::default(), agents_only, remembered);
+            assert_eq!(ours, Opened { port: remembered, agents_only: true, by_start: false }, "always for agents only");
+        }
+    }
+}
+
 const NO_PORT: Control = Control { port: None, unread: Some(OPTION) };
 
 #[test]

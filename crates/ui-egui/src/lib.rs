@@ -218,6 +218,7 @@ pub mod run_stop;
 mod signature_checks;
 pub mod signature_files;
 
+pub mod agents_connect;
 #[cfg(test)]
 mod attached_window_tests;
 #[cfg(test)]
@@ -1409,6 +1410,12 @@ pub struct UiState {
     /// The owner has seen where the window goes on its first close to the tray (#544).
     #[serde(deserialize_with = "theme::lenient_bool")]
     pub close_to_tray_notice_seen: bool,
+    /// Desktop: agents on this computer may connect to the window while it runs, on `agents_port`
+    /// ([`agents_connect`], #2095).
+    #[serde(deserialize_with = "theme::lenient_bool")]
+    pub agents_connect: bool,
+    #[serde(deserialize_with = "agents_connect::read_port")]
+    pub agents_port: u16,
     /// The accent colour of the window.
     pub accent: theme::Accent,
     /// The colour of the custom accent (`accent` = `custom`), as "#rrggbb"; anything else reads
@@ -1637,6 +1644,8 @@ impl Default for UiState {
             animations: motion::Motion::default(),
             close_to_tray: false,
             close_to_tray_notice_seen: false,
+            agents_connect: false,
+            agents_port: agents_connect::PORT,
             accent: theme::Accent::default(),
             custom_accent: None,
             dark_style: theme::DarkStyle::default(),
@@ -2135,6 +2144,12 @@ pub const UI_COMMANDS: &[(&str, &str, &str, &str)] = &[
     ),
     ("ui.closeToTray", "Close to system tray", "File › Options › General", r#"{"value"?: bool (default: toggle)}"#),
     (
+        "ui.agentsConnect",
+        "Let agents connect",
+        "File › Options › General",
+        r#"{"value"?: bool (default: toggle), "port"?: 1024-65535 (alone: only the port changes)} — from the next start. The owner's alone: never an agent's"#,
+    ),
+    (
         "ui.dockBadge",
         "Show the unread count on the Dock icon",
         "File › Options › General",
@@ -2621,6 +2636,10 @@ pub struct MailApp {
     /// `--control`, or the variable that does the same, was given without a port number at start,
     /// and the line saying so hasn't been put away ([`control_notice`]).
     pub control_unread: Option<&'static str>,
+    /// What became of the control channel at start, and whether the command line or a variable
+    /// asked for it, rather than the option ([`agents_connect`]).
+    pub control_channel: agents_connect::Channel,
+    pub control_by_start: bool,
     /// The window is drawn by the processor, not the graphics card (the host says so at start):
     /// said once, and the window's own repaints are held to a few a second ([`software`]).
     pub software_drawing: bool,
@@ -3172,6 +3191,8 @@ impl MailApp {
             sign_in_troubles_said: None,
             settings_unread: None,
             control_unread: None,
+            control_channel: Default::default(),
+            control_by_start: false,
             software_drawing: false,
             held: Default::default(),
             own_mailbox,
@@ -4685,6 +4706,7 @@ impl MailApp {
                 self.ui.google_client_id = id.to_string();
                 Ok(json!({"configured": !id.is_empty()}))
             }
+            "ui.agentsConnect" => agents_connect::set(self, p),
             "ui.closeToTray" => {
                 let value = match p.get("value") {
                     None => !self.ui.close_to_tray,

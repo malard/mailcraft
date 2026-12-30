@@ -209,12 +209,16 @@ fn the_window_built_takes_over_the_control_channel() {
 fn the_window_built_still_says_the_control_option_had_no_port() {
     let (mut app, tx, ..) = waiting();
     app.control_unread = Some("--control");
+    app.control_channel = crate::agents_connect::Channel::Open(7991);
+    app.control_by_start = true;
     let mut h = harness(app);
     h.run_steps(2);
     tx.send(Arrival::opened(mailbox(1), None)).unwrap();
     h.run_steps(4);
     assert!(h.state().opening.is_none(), "the mailbox is open");
     assert_eq!(h.state().control_unread, Some("--control"));
+    assert_eq!(h.state().control_channel, crate::agents_connect::Channel::Open(7991));
+    assert!(h.state().control_by_start);
     assert!(h.state().hit.rect("controlNoticeOk", 0).is_some(), "the line shows over the open mailbox");
 }
 

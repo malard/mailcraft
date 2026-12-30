@@ -1502,6 +1502,21 @@ msgid "Agenda"
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/agents_connect.rs
+msgid "Agents can connect on port {port}"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/agents_connect.rs
+msgid "Agents can't connect: port {port} couldn't be opened. Another program may be using it."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/agents_connect.rs
+msgid "Agents on this computer can use MailCraft while it runs. They can read your mail, and MailCraft asks you before one sends, deletes or changes settings."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup/oauth_settings.rs
 msgid "Agree to the addresses outside your identity provider's domain, or enter others"
 msgstr ""
@@ -9032,6 +9047,11 @@ msgstr ""
 msgid "Leaving out {count} messages of \"{name}\" that failed to download in {tries} runs; Retry Skipped Messages tries them again"
 msgstr ""
 
+#. command label, interface
+#: crates/ui-egui/src/agents_connect.rs crates/ui-egui/src/lib.rs
+msgid "Let agents connect"
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/account_setup.rs
 msgid "Let me set up my account manually"
@@ -13616,8 +13636,8 @@ msgstr ""
 msgid "Pop Out"
 msgstr ""
 
-#. android
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailAccountScreens.kt
+#. android, interface
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailAccountScreens.kt crates/ui-egui/src/agents_connect.rs
 msgid "Port"
 msgstr ""
 
@@ -17850,6 +17870,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/forms.rs
 msgid "Take this key off the card"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/agents_connect.rs
+msgid "Takes effect the next time MailCraft starts"
 msgstr ""
 
 #. android, interface

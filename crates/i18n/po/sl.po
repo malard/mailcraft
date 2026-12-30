@@ -1817,6 +1817,24 @@ msgid "Agenda"
 msgstr "Dnevni red"
 
 #. interface
+#: crates/ui-egui/src/agents_connect.rs
+#, fuzzy
+msgid "Agents can connect on port {port}"
+msgstr "Agenti se lahko povežejo prek vrat {port}"
+
+#. interface
+#: crates/ui-egui/src/agents_connect.rs
+#, fuzzy
+msgid "Agents can't connect: port {port} couldn't be opened. Another program may be using it."
+msgstr "Agenti se ne morejo povezati: vrat {port} ni bilo mogoče odpreti. Morda jih uporablja drug program."
+
+#. interface
+#: crates/ui-egui/src/agents_connect.rs
+#, fuzzy
+msgid "Agents on this computer can use MailCraft while it runs. They can read your mail, and MailCraft asks you before one sends, deletes or changes settings."
+msgstr "Agenti v tem računalniku lahko uporabljajo MailCraft, dokler se izvaja. Lahko berejo vašo pošto, MailCraft pa vas vpraša, preden agent kaj pošlje, izbriše ali spremeni nastavitve."
+
+#. interface
 #: crates/ui-egui/src/account_setup/oauth_settings.rs
 #, fuzzy
 msgid "Agree to the addresses outside your identity provider's domain, or enter others"
@@ -10937,6 +10955,12 @@ msgstr "Izpuščeno je 1 sporočilo od „{name}“, ki se v {tries} poskusih ni
 msgid "Leaving out {count} messages of \"{name}\" that failed to download in {tries} runs; Retry Skipped Messages tries them again"
 msgstr "Izpuščenih je {count} sporočil od „{name}“, ki se v {tries} poskusih niso prenesla; Znova prenesi izpuščena sporočila jih poskusi znova"
 
+#. command label, interface
+#: crates/ui-egui/src/agents_connect.rs crates/ui-egui/src/lib.rs
+#, fuzzy
+msgid "Let agents connect"
+msgstr "Dovoli agentom povezavo"
+
 #. interface
 #: crates/ui-egui/src/account_setup.rs
 #, fuzzy
@@ -16473,8 +16497,8 @@ msgstr ""
 msgid "Pop Out"
 msgstr "Odpri v oknu"
 
-#. android
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailAccountScreens.kt
+#. android, interface
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailAccountScreens.kt crates/ui-egui/src/agents_connect.rs
 #, fuzzy
 msgid "Port"
 msgstr "Vrata"
@@ -21608,6 +21632,12 @@ msgstr "Preklicano srečanje odstranite iz koledarja. Nikomur se ne piše."
 #, fuzzy
 msgid "Take this key off the card"
 msgstr "Odstrani ta ključ s kartice"
+
+#. interface
+#: crates/ui-egui/src/agents_connect.rs
+#, fuzzy
+msgid "Takes effect the next time MailCraft starts"
+msgstr "Začne veljati ob naslednjem zagonu programa MailCraft"
 
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsScreen.kt crates/ui-egui/src/backstage.rs

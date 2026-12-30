@@ -1811,6 +1811,24 @@ msgid "Agenda"
 msgstr "Agendă"
 
 #. interface
+#: crates/ui-egui/src/agents_connect.rs
+#, fuzzy
+msgid "Agents can connect on port {port}"
+msgstr "Agenții se pot conecta pe portul {port}"
+
+#. interface
+#: crates/ui-egui/src/agents_connect.rs
+#, fuzzy
+msgid "Agents can't connect: port {port} couldn't be opened. Another program may be using it."
+msgstr "Agenții nu se pot conecta: portul {port} nu a putut fi deschis. Poate că îl folosește alt program."
+
+#. interface
+#: crates/ui-egui/src/agents_connect.rs
+#, fuzzy
+msgid "Agents on this computer can use MailCraft while it runs. They can read your mail, and MailCraft asks you before one sends, deletes or changes settings."
+msgstr "Agenții de pe acest computer pot folosi MailCraft cât timp rulează. Vă pot citi e-mailurile, iar MailCraft vă întreabă înainte ca unul să trimită, să șteargă sau să modifice setări."
+
+#. interface
 #: crates/ui-egui/src/account_setup/oauth_settings.rs
 #, fuzzy
 msgid "Agree to the addresses outside your identity provider's domain, or enter others"
@@ -10910,6 +10928,12 @@ msgstr "1 mesaj din „{name}” care nu s-a putut descărca în {tries} rulări
 msgid "Leaving out {count} messages of \"{name}\" that failed to download in {tries} runs; Retry Skipped Messages tries them again"
 msgstr "{count} mesaje din „{name}” care nu s-au putut descărca în {tries} rulări sunt omise; Reîncearcă mesajele omise le încearcă din nou"
 
+#. command label, interface
+#: crates/ui-egui/src/agents_connect.rs crates/ui-egui/src/lib.rs
+#, fuzzy
+msgid "Let agents connect"
+msgstr "Permite conectarea agenților"
+
 #. interface
 #: crates/ui-egui/src/account_setup.rs
 #, fuzzy
@@ -16442,8 +16466,8 @@ msgstr ""
 msgid "Pop Out"
 msgstr "Fereastră separată"
 
-#. android
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailAccountScreens.kt
+#. android, interface
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailAccountScreens.kt crates/ui-egui/src/agents_connect.rs
 #, fuzzy
 msgid "Port"
 msgstr "Port"
@@ -21570,6 +21594,12 @@ msgstr "Scoateți din calendar întâlnirea anulată. Nu i se scrie nimănui."
 #, fuzzy
 msgid "Take this key off the card"
 msgstr "Scoateți această cheie de pe card"
+
+#. interface
+#: crates/ui-egui/src/agents_connect.rs
+#, fuzzy
+msgid "Takes effect the next time MailCraft starts"
+msgstr "Se aplică la următoarea pornire a MailCraft"
 
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsScreen.kt crates/ui-egui/src/backstage.rs

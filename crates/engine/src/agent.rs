@@ -870,6 +870,8 @@ const NEVER: &[&str] = &[
     // installed-app registration value, even when granted account/settings commands.
     "ui.googleClientId",
     "ui.googleClientSecret",
+    // Its own way into the window (#2095): an agent neither opens it nor moves it to another port.
+    "ui.agentsConnect",
     // The owner's own keys (#30 R12, R13): imported, removed and looked for in the window only,
     // through a file picker and a passphrase typed there; and a key marked Verified only by the
     // owner, in the dialog that shows its fingerprint (R6, R23).

@@ -2093,6 +2093,8 @@ fn main() -> eframe::Result {
     );
     let (prefs, settings_unread) = load_prefs();
     let close_to_tray = prefs.as_ref().is_some_and(|ui| ui.close_to_tray);
+    let remembered = prefs.as_ref().and_then(|ui| ui.agents_connect.then_some(ui.agents_port));
+    let channel = control_option::Opened::choose(control, control_agents_only, remembered);
     let restored = prefs.as_ref().and_then(UiState::restored_window);
     if let Some(window) = restored {
         options.viewport = window.apply(options.viewport);
@@ -2265,12 +2267,19 @@ fn main() -> eframe::Result {
                 log::warn!("{given} came without a port number: the control channel is off");
                 app.control_unread = Some(given);
             }
-            if let Some(port) = control.port
-                && let Some((rx, file)) =
-                    control_server::start(port, cc.egui_ctx.clone(), mailcraft_control_key::settings_dir().as_deref(), control_agents_only)
-            {
-                app = app.with_control(rx);
-                key_file = file;
+            app.control_by_start = channel.by_start;
+            if let Some(port) = channel.port {
+                use mailcraft_ui_egui::agents_connect::Channel;
+                app.control_channel = Channel::Failed(port);
+                if let Some((rx, file)) =
+                    control_server::start(port, cc.egui_ctx.clone(), mailcraft_control_key::settings_dir().as_deref(), channel.agents_only)
+                {
+                    app = app.with_control(rx);
+                    if file.is_some() {
+                        app.control_channel = Channel::Open(port);
+                    }
+                    key_file = file;
+                }
             }
             if let Some(guard) = &guard {
                 guard.wake(&cc.egui_ctx);

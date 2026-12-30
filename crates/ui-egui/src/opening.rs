@@ -423,6 +423,8 @@ fn arrive(app: &mut MailApp, arrival: Arrival) {
         next.control_rx = app.control_rx.take();
     }
     next.control_unread = app.control_unread.take();
+    next.control_channel = app.control_channel;
+    next.control_by_start = app.control_by_start;
     next.ui.window = app.ui.window.or(next.ui.window);
     next.ctx = app.ctx.take();
     next.styled = app.styled;

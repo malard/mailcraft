@@ -1810,6 +1810,24 @@ msgid "Agenda"
 msgstr "Napirend"
 
 #. interface
+#: crates/ui-egui/src/agents_connect.rs
+#, fuzzy
+msgid "Agents can connect on port {port}"
+msgstr "Az ügynökök a(z) {port} porton csatlakozhatnak"
+
+#. interface
+#: crates/ui-egui/src/agents_connect.rs
+#, fuzzy
+msgid "Agents can't connect: port {port} couldn't be opened. Another program may be using it."
+msgstr "Az ügynökök nem tudnak csatlakozni: a(z) {port} portot nem sikerült megnyitni. Lehet, hogy egy másik program használja."
+
+#. interface
+#: crates/ui-egui/src/agents_connect.rs
+#, fuzzy
+msgid "Agents on this computer can use MailCraft while it runs. They can read your mail, and MailCraft asks you before one sends, deletes or changes settings."
+msgstr "Az ezen a számítógépen lévő ügynökök használhatják a MailCraftot, amíg fut. Elolvashatják a leveleit, és a MailCraft megkérdezi Önt, mielőtt egy ügynök küldene, törölne vagy beállítást módosítana."
+
+#. interface
 #: crates/ui-egui/src/account_setup/oauth_settings.rs
 #, fuzzy
 msgid "Agree to the addresses outside your identity provider's domain, or enter others"
@@ -10872,6 +10890,12 @@ msgstr "A(z) „{name}” mappa 1 üzenete kimarad, mert {tries} futásban nem s
 msgid "Leaving out {count} messages of \"{name}\" that failed to download in {tries} runs; Retry Skipped Messages tries them again"
 msgstr "A(z) „{name}” mappa {count} üzenete kimarad, mert {tries} futásban nem sikerült letölteni; az Átugrott üzenetek újrapróbálása újra megpróbálja őket"
 
+#. command label, interface
+#: crates/ui-egui/src/agents_connect.rs crates/ui-egui/src/lib.rs
+#, fuzzy
+msgid "Let agents connect"
+msgstr "Ügynökök csatlakozásának engedélyezése"
+
 #. interface
 #: crates/ui-egui/src/account_setup.rs
 #, fuzzy
@@ -16396,8 +16420,8 @@ msgstr ""
 msgid "Pop Out"
 msgstr "Megnyitás külön ablakban"
 
-#. android
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailAccountScreens.kt
+#. android, interface
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailAccountScreens.kt crates/ui-egui/src/agents_connect.rs
 #, fuzzy
 msgid "Port"
 msgstr "Port"
@@ -21507,6 +21531,12 @@ msgstr "Vedd el a találkozót, amire kifújták a naptáradból."
 #, fuzzy
 msgid "Take this key off the card"
 msgstr "Kulcs eltávolítása a névjegykártyáról"
+
+#. interface
+#: crates/ui-egui/src/agents_connect.rs
+#, fuzzy
+msgid "Takes effect the next time MailCraft starts"
+msgstr "A MailCraft következő indításakor lép érvénybe"
 
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsScreen.kt crates/ui-egui/src/backstage.rs

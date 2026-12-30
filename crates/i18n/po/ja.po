@@ -1805,6 +1805,24 @@ msgid "Agenda"
 msgstr "予定一覧"
 
 #. interface
+#: crates/ui-egui/src/agents_connect.rs
+#, fuzzy
+msgid "Agents can connect on port {port}"
+msgstr "エージェントはポート {port} で接続できます"
+
+#. interface
+#: crates/ui-egui/src/agents_connect.rs
+#, fuzzy
+msgid "Agents can't connect: port {port} couldn't be opened. Another program may be using it."
+msgstr "エージェントは接続できません。ポート {port} を開けませんでした。ほかのプログラムが使用している可能性があります。"
+
+#. interface
+#: crates/ui-egui/src/agents_connect.rs
+#, fuzzy
+msgid "Agents on this computer can use MailCraft while it runs. They can read your mail, and MailCraft asks you before one sends, deletes or changes settings."
+msgstr "このコンピューター上のエージェントは、MailCraft の実行中に MailCraft を使用できます。エージェントはメールを読むことができ、送信、削除、設定の変更を行う前には MailCraft が確認します。"
+
+#. interface
 #: crates/ui-egui/src/account_setup/oauth_settings.rs
 #, fuzzy
 msgid "Agree to the addresses outside your identity provider's domain, or enter others"
@@ -10868,6 +10886,12 @@ msgstr "「{name}」の 1 通のメッセージが{tries} 回の実行でダウ�
 msgid "Leaving out {count} messages of \"{name}\" that failed to download in {tries} runs; Retry Skipped Messages tries them again"
 msgstr "「{name}」の{count} 通のメッセージが{tries} 回の実行でダウンロードに失敗したため除外しています。「スキップしたメッセージを再試行」で再度試します"
 
+#. command label, interface
+#: crates/ui-egui/src/agents_connect.rs crates/ui-egui/src/lib.rs
+#, fuzzy
+msgid "Let agents connect"
+msgstr "エージェントの接続を許可する"
+
 #. interface
 #: crates/ui-egui/src/account_setup.rs
 #, fuzzy
@@ -16392,8 +16416,8 @@ msgstr ""
 msgid "Pop Out"
 msgstr "別ウィンドウで開く"
 
-#. android
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailAccountScreens.kt
+#. android, interface
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailAccountScreens.kt crates/ui-egui/src/agents_connect.rs
 #, fuzzy
 msgid "Port"
 msgstr "ポート"
@@ -21506,6 +21530,12 @@ msgstr "キャンセルされた会議を予定表から削除します。誰に
 #, fuzzy
 msgid "Take this key off the card"
 msgstr "この鍵をカードから外す"
+
+#. interface
+#: crates/ui-egui/src/agents_connect.rs
+#, fuzzy
+msgid "Takes effect the next time MailCraft starts"
+msgstr "次回 MailCraft を起動したときに有効になります"
 
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsScreen.kt crates/ui-egui/src/backstage.rs

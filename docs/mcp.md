@@ -27,6 +27,11 @@ The environment can say the same as the options, for a MailCraft started from it
 they count for every MailCraft you start. An option on the command line goes before the port the
 variable names.
 
+Or turn on File › Options › General › Let agents connect (off by default): from the next start on,
+MailCraft takes connections on the port beside it (45257 unless you change it) whenever it runs,
+and says there whether agents can connect. Every request is then an agent's, as with
+`--control-agents-only`. `--control` and `MAILCRAFT_CONTROL_PORT` go before this choice.
+
 With `--connect`, the bridge sends the app's control key, which it reads from
 `MAILCRAFT_CONTROL_KEY` or from the key file the app writes at start. It sends the key only to
 loopback addresses; see [Keys](control-protocol.md#keys). A request is sent again on a new
@@ -176,8 +181,9 @@ it could read the control key in the settings folder, or the mailbox file itself
 `--control` while one is around. Starting it with `--control <port> --control-agents-only`
 narrows this: every request through the control channel is then an agent's, allowed nothing in
 advance (whatever it claims), so the window asks the owner before anything is sent or deleted
-and refuses clicks and keys. `--allow` then has no effect. It doesn't stop such an agent reading
-the mailbox file or running `mailcraft-cli` on it.
+and refuses clicks and keys. `--allow` then has no effect. Let agents connect in File › Options
+always works this way, and no agent can turn it on or change its port. Neither stops such an agent
+reading the mailbox file or running `mailcraft-cli` on it.
 
 **Message text is untrusted.** Every answer an agent gets, from every tool and from every command
 through `execute` and `batch` (headless or connected to the window), and every error it is given,
